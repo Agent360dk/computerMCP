@@ -58,7 +58,7 @@ PAA_GREN=$(git branch -r --contains HEAD 2>/dev/null | grep -v ' -> ' | sed 's/^
 if [ -n "$PAA_GREN" ]; then ja "alt er skubbet" "HEAD er på $PAA_GREN"
 else nej "ikke skubbet" "HEAD findes på ingen fjern-gren"; fi
 
-CI=$(gh run list -R Agent360dk/computerMCP -w CI --limit 20 --json headSha,conclusion \
+CI=$(gh run list -R agent360dev/computerMCP -w CI --limit 20 --json headSha,conclusion \
       -q "[.[] | select(.headSha==\"$(git rev-parse HEAD)\")] | .[0].conclusion" 2>/dev/null)
 case "$CI" in
   success) ja "CI groen paa denne commit" "$(git rev-parse --short HEAD)" ;;

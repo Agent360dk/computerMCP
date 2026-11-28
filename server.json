@@ -1,10 +1,10 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.Agent360dk/computer-mcp",
+  "name": "io.github.agent360dev/computer-mcp",
   "title": "Agent360 Computer MCP",
   "description": "macOS computer use you can leave running: it stays behind your window and never touches passwords.",
   "repository": {
-    "url": "https://github.com/Agent360dk/computerMCP",
+    "url": "https://github.com/agent360dev/computerMCP",
     "source": "github"
   },
   "version": "0.4.1",

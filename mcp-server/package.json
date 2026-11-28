@@ -1,7 +1,7 @@
 {
   "name": "@agent360/computer-mcp",
   "version": "0.4.1",
-  "mcpName": "io.github.Agent360dk/computer-mcp",
+  "mcpName": "io.github.agent360dev/computer-mcp",
   "description": "Computer use you can actually leave running. It works in windows behind the one you are in and leaves your pointer alone, it says so when something fails instead of pretending, several can run at once, and it will not go near your password manager. Everything is logged. macOS, MIT, no account.",
   "type": "module",
   "main": "index.js",
@@ -40,7 +40,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Agent360dk/computerMCP.git"
+    "url": "git+https://github.com/agent360dev/computerMCP.git"
   },
   "homepage": "https://computermcp.dev",
   "keywords": [

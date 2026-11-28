@@ -41,7 +41,7 @@ function opsaet(navn) {
 function koer(o, script, { npmV = V, registret = V, login = 'exit 0', prJson = '[]', gitFejl = '' } = {}, ekstra = []) {
   writeFileSync(join(o.D, 'registret'), registret);
   o.stub('npm', `case "$1" in view) echo ${npmV} ;; *) exit 0 ;; esac`);
-  o.stub('curl', `printf '{"servers":[{"server":{"name":"io.github.Agent360dk/computer-mcp","version":"%s"},"_meta":{"io.modelcontextprotocol.registry/official":{"isLatest":true}}}]}' "$(cat ${join(o.D, 'registret')})"`);
+  o.stub('curl', `printf '{"servers":[{"server":{"name":"io.github.agent360dev/computer-mcp","version":"%s"},"_meta":{"io.modelcontextprotocol.registry/official":{"isLatest":true}}}]}' "$(cat ${join(o.D, 'registret')})"`);
   o.stub('mcp-publisher', `case "$1" in login) ${login} ;; publish) echo ${V} > ${join(o.D, 'registret')} ;; esac`);
   o.stub('gh', `if [ "$1 $2" = "pr list" ]; then q=""; while [ $# -gt 0 ]; do [ "$1" = "-q" ] && q="$2"; shift; done; printf '%s' '${prJson}' | jq -r "$q"; fi`);
   writeFileSync(join(o.BIN, 'git'), `#!/bin/sh\nif [ "$1" = "ls-remote" ] && [ -n "${gitFejl}" ]; then exit ${gitFejl || 0}; fi\nexec ${GIT} "$@"\n`);

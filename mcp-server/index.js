@@ -1107,7 +1107,7 @@ async function runTool(name, args) {
         `**App:** ${linje.app || '-'} · **Tool:** ${linje.tool || '-'} · Computer MCP ${PKG.version}`].filter(Boolean).join('\n\n');
       return textResult({
         saved: LAERING_PATH, entries: antal, entry: linje,
-        share: `https://github.com/Agent360dk/computerMCP/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(krop)}`,
+        share: `https://github.com/agent360dev/computerMCP/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(krop)}`,
         note: 'Written to a local file only - nothing was sent anywhere. The person can share it with the maintainers through the link.'
       });
     }

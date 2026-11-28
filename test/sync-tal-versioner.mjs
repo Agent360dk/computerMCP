@@ -48,7 +48,7 @@ try {
   let harTag = true;
   try { execFileSync('git', ['rev-parse', '-q', '--verify', 'refs/tags/v0.2.0'], { cwd: K, stdio: 'pipe' }); }
   catch {
-    try { execFileSync('git', ['fetch', '--quiet', '--depth=1', 'https://github.com/Agent360dk/computerMCP.git', 'tag', 'v0.2.0'], { cwd: K, stdio: 'pipe', timeout: 60000 }); }
+    try { execFileSync('git', ['fetch', '--quiet', '--depth=1', 'https://github.com/agent360dev/computerMCP.git', 'tag', 'v0.2.0'], { cwd: K, stdio: 'pipe', timeout: 60000 }); }
     catch { harTag = false; }
   }
   if (!harTag) { console.log('SPR. 0.2.0-punkterne - maerket v0.2.0 kunne ikke hentes (umaalt, ikke bestaaet)'); }

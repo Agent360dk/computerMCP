@@ -5,7 +5,7 @@
 # bounty and no legal threat: just an issue, or an email if it should not be
 # public yet.
 
-Contact: https://github.com/Agent360dk/computerMCP/issues
+Contact: https://github.com/agent360dev/computerMCP/issues
 Contact: mailto:gustav@agent360.dk
 Expires: 2027-09-19T03:57:53Z
 Preferred-Languages: en, da

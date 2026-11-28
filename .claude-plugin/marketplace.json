@@ -9,7 +9,7 @@
       "description": "macOS computer use that stays behind your window, asks before it deletes or sends, refuses password managers, and logs every action.",
       "version": "0.4.1",
       "homepage": "https://computermcp.dev",
-      "repository": "https://github.com/Agent360dk/computerMCP",
+      "repository": "https://github.com/agent360dev/computerMCP",
       "license": "MIT"
     }
   ]

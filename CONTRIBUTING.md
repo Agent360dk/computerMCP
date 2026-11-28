@@ -15,7 +15,7 @@ popular where you live.
 adding one line each.** Every app someone adds makes the tool safer for
 everyone who installs it afterwards - including for people who will never know
 the contribution happened. There is an
-[issue template](https://github.com/Agent360dk/computerMCP/issues/new/choose)
+[issue template](https://github.com/agent360dev/computerMCP/issues/new/choose)
 for it and you do not need to write any code.
 
 The [recipes folder](recipes/) has the format and a first example, measured
@@ -34,15 +34,15 @@ an issue and take it. You will not be stepping on anyone.
 New to the project? These are sized to be done in an evening, and none of
 them needs you to understand the whole codebase first:
 
-- [Good first issues](https://github.com/Agent360dk/computerMCP/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) - the full list.
-- [#1](https://github.com/Agent360dk/computerMCP/issues/1) - add an app to the redaction list. No code.
-- [#20](https://github.com/Agent360dk/computerMCP/issues/20) - a setup guide for the MCP client you use. No code.
-- [#21](https://github.com/Agent360dk/computerMCP/issues/21) - a recipe for a Mac app you know well. No code.
-- [#19](https://github.com/Agent360dk/computerMCP/issues/19) - `computer-mcp doctor`, a small CLI.
-- [#22](https://github.com/Agent360dk/computerMCP/issues/22) - an English map of the code, and a fine way to learn it.
-- [#23](https://github.com/Agent360dk/computerMCP/issues/23) - runnable examples.
+- [Good first issues](https://github.com/agent360dev/computerMCP/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) - the full list.
+- [#1](https://github.com/agent360dev/computerMCP/issues/1) - add an app to the redaction list. No code.
+- [#20](https://github.com/agent360dev/computerMCP/issues/20) - a setup guide for the MCP client you use. No code.
+- [#21](https://github.com/agent360dev/computerMCP/issues/21) - a recipe for a Mac app you know well. No code.
+- [#19](https://github.com/agent360dev/computerMCP/issues/19) - `computer-mcp doctor`, a small CLI.
+- [#22](https://github.com/agent360dev/computerMCP/issues/22) - an English map of the code, and a fine way to learn it.
+- [#23](https://github.com/agent360dev/computerMCP/issues/23) - runnable examples.
 
-Want something bigger? [Help wanted](https://github.com/Agent360dk/computerMCP/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+Want something bigger? [Help wanted](https://github.com/agent360dev/computerMCP/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
 has the queue between agents (#17), switching on by itself (#18), hands-free
 and voice use (#25) and recipes as MCP resources (#24).
 

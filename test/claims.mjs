@@ -1977,7 +1977,7 @@ esac
   const npm = fs45.readFileSync(join(ROOT, 'mcp-server/README.md'), 'utf8');
   // Samme to omskrivninger som build-release.sh laver, og kun dem.
   const vent = rep.replace(/<img src="docs\/[^>]*>\n\n/, '')
-                  .replace(/\]\(docs\//g, '](https://github.com/Agent360dk/computerMCP/blob/main/docs/');
+                  .replace(/\]\(docs\//g, '](https://github.com/agent360dev/computerMCP/blob/main/docs/');
   check('45. npm-README\'en er afledt af repoets - ingen drift',
         npm === vent,
         npm.length === vent.length ? 'samme laengde, andet indhold'

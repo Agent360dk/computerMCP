@@ -1,7 +1,7 @@
 // CLAUDE CODE-PLUGINNET PEGER PAA DEN VERSION NPM SERVERER.
 //
 // ⛔ 7/10 (panel R8-R9, punkt K): én kommando i den klient brugerne sidder i
-//    (`/plugin marketplace add Agent360dk/computerMCP`). Pluginnet starter serveren med
+//    (`/plugin marketplace add agent360dev/computerMCP`). Pluginnet starter serveren med
 //    `npx -y @agent360/computer-mcp@<V>`. Peger det paa en anden version end pakken,
 //    faar brugeren en server, sitet ikke beskriver. Proeven binder de tre sammen og
 //    koerer Claude Codes egen validator, hvor den findes.
@@ -29,7 +29,7 @@ check('serveren startes med npx laast til netop den version npm serverer', srv?.
       && JSON.stringify(srv?.args) === JSON.stringify(['-y', `@agent360/computer-mcp@${V}`]), JSON.stringify(srv?.args));
 
 // 8/10 (panel R14, C4): fladerne viser plugin-vejen med de navne manifesterne faktisk har.
-const MARKED = marked.name, INSTALL = `/plugin install ${indgang?.name}@${MARKED}`, TILFOEJ = '/plugin marketplace add Agent360dk/computerMCP';
+const MARKED = marked.name, INSTALL = `/plugin install ${indgang?.name}@${MARKED}`, TILFOEJ = '/plugin marketplace add agent360dev/computerMCP';
 for (const f of ['README.md', 'mcp-server/README.md', 'docs/docs/install-claude-code/index.html', 'docs/llms-install.md']) {
   const t = readFileSync(join(ROOT, f), 'utf8');
   check(`${f} viser plugin-vejen med manifesternes navne`, t.includes(TILFOEJ) && t.includes(INSTALL), INSTALL);

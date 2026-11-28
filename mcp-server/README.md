@@ -5,8 +5,8 @@
 [![npm version](https://img.shields.io/npm/v/@agent360/computer-mcp)](https://www.npmjs.com/package/@agent360/computer-mcp)
 [![Glama score](https://glama.ai/mcp/servers/Agent360dk/computerMCP/badges/score.svg)](https://glama.ai/mcp/servers/Agent360dk/computerMCP)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple&logoColor=white)](#what-it-does-not-do)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Agent360dk/computerMCP/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/Agent360dk/computerMCP)](https://github.com/Agent360dk/computerMCP)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/agent360dev/computerMCP/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/agent360dev/computerMCP)](https://github.com/agent360dev/computerMCP)
 
 **Computer use you can actually leave running.**
 
@@ -20,9 +20,9 @@ claude mcp add computer -- npx -y @agent360/computer-mcp
 [![Add to Cursor](https://img.shields.io/badge/Add%20to-Cursor-000?logo=cursor)](https://cursor.com/install-mcp?name=computer&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBhZ2VudDM2MC9jb21wdXRlci1tY3AiXX0%3D)
 [![Add to VS Code](https://img.shields.io/badge/Add%20to-VS%20Code-0098FF?logo=visualstudiocode)](https://vscode.dev/redirect/mcp/install?name=computer&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40agent360%2Fcomputer-mcp%22%5D%7D)
 
-⭐ If it works for you, a [star on GitHub](https://github.com/Agent360dk/computerMCP) helps the next person find it.
+⭐ If it works for you, a [star on GitHub](https://github.com/agent360dev/computerMCP) helps the next person find it.
 
-**macOS 14+ today. Linux and Windows are next:** the [public roadmap](https://github.com/Agent360dk/computerMCP/issues/42) splits the port into small, tested steps, and some of them need no OS knowledge ([good first issues](https://github.com/Agent360dk/computerMCP/issues?q=is%3Aopen+label%3A%22good+first+issue%22+label%3Alinux%2Cwindows)). Comparing options? [How this differs from containers, script runners and screenshot-driven tools](https://computermcp.dev/compare/).
+**macOS 14+ today. Linux and Windows are next:** the [public roadmap](https://github.com/agent360dev/computerMCP/issues/42) splits the port into small, tested steps, and some of them need no OS knowledge ([good first issues](https://github.com/agent360dev/computerMCP/issues?q=is%3Aopen+label%3A%22good+first+issue%22+label%3Alinux%2Cwindows)). Comparing options? [How this differs from containers, script runners and screenshot-driven tools](https://computermcp.dev/compare/).
 
 - **It runs in every MCP client, not one app.** Claude Code, Cursor, VS Code,
   Codex, or your own agent - one `npx` line, the same server
@@ -174,7 +174,7 @@ repeats. In the `presence` fields, the idle times come from the stand-in helper
 and the icon version from the stand-in icon; the session count comes from the
 isolated state, and the surface is derived. Only the box setting was read from
 the Mac that made the run. A test checks that every line is byte for byte in
-[the full log of that run](https://github.com/Agent360dk/computerMCP/blob/main/test/fixtures/audit-readme.jsonl)
+[the full log of that run](https://github.com/agent360dev/computerMCP/blob/main/test/fixtures/audit-readme.jsonl)
 and that its chain holds.
 
 <!-- log-uddrag:start -->
@@ -202,7 +202,7 @@ claude mcp add computer -- npx -y @agent360/computer-mcp
 Or, inside Claude Code, as a plugin pinned to the version on npm:
 
 ```text
-/plugin marketplace add Agent360dk/computerMCP
+/plugin marketplace add agent360dev/computerMCP
 /plugin install computer-mcp@agent360
 ```
 
@@ -229,7 +229,7 @@ the client and check `computer_permissions` again.
 > **Untested, and we would rather say so:** we have not yet measured this from a
 > clean machine with permissions reset, so we cannot tell you with certainty
 > which of the two it will be in your setup. Upgrading is measured for
-> Accessibility ([issue #4](https://github.com/Agent360dk/computerMCP/issues/4)):
+> Accessibility ([issue #4](https://github.com/agent360dev/computerMCP/issues/4)):
 > the grant belonged to the host app, not to our ad-hoc signed helper - a copy of
 > the helper with a different signature, started from a new path, still had it -
 > so in that setup an upgrade did not send anyone back to System Settings. Screen
@@ -522,7 +522,7 @@ sit unnoticed until it expires. That is a real limitation today, not a setting.
 ## What it does not do
 
 - **macOS only** (14+) today. There is no Windows or Linux build yet. Both are on the
-  [roadmap](https://github.com/Agent360dk/computerMCP/issues/42), and nothing will be claimed for them until CI proves it.
+  [roadmap](https://github.com/agent360dev/computerMCP/issues/42), and nothing will be claimed for them until CI proves it.
 - **Only what macOS marks as secure is redacted.** A password in a plain text
   editor or a token in a terminal buffer is not marked and will not be hidden.
   `readonly` does not help here: it still takes screenshots. Close such a window
@@ -618,7 +618,7 @@ sit unnoticed until it expires. That is a real limitation today, not a setting.
 ## Building from source
 
 ```bash
-git clone https://github.com/Agent360dk/computerMCP
+git clone https://github.com/agent360dev/computerMCP
 cd computerMCP/helper && swift build -c release     # the privileged binary
 cd ../mcp-server && npm install
 CMCP_MODE=readonly node index.js
@@ -670,32 +670,32 @@ you live. **One team cannot write that list; many people adding one line each
 can** - and every app someone contributes makes the tool safer for everyone who
 installs it afterwards.
 
-That takes [an issue form](https://github.com/Agent360dk/computerMCP/issues/new/choose)
+That takes [an issue form](https://github.com/agent360dev/computerMCP/issues/new/choose)
 and no code. So does writing down how some Mac app actually behaves, which is
 knowledge that currently only exists in the heads of people who already fought it.
 
-**Port it to Linux or Windows.** The [roadmap](https://github.com/Agent360dk/computerMCP/issues/42) breaks the port
+**Port it to Linux or Windows.** The [roadmap](https://github.com/agent360dev/computerMCP/issues/42) breaks the port
 into small issues, each with a test that says when it is done. Several need no deep OS
 knowledge: running the platform-neutral tests on Linux and Windows CI
-([#30](https://github.com/Agent360dk/computerMCP/issues/30)), a small GTK or WinForms fixture app ([#34](https://github.com/Agent360dk/computerMCP/issues/34),
-[#38](https://github.com/Agent360dk/computerMCP/issues/38)), and the Linux and Windows protection list
-([#40](https://github.com/Agent360dk/computerMCP/issues/40)).
+([#30](https://github.com/agent360dev/computerMCP/issues/30)), a small GTK or WinForms fixture app ([#34](https://github.com/agent360dev/computerMCP/issues/34),
+[#38](https://github.com/agent360dev/computerMCP/issues/38)), and the Linux and Windows protection list
+([#40](https://github.com/agent360dev/computerMCP/issues/40)).
 
 [The wishlist](WISHLIST.md) is the rest: open items, sized honestly, none of them
 assigned. [How contributing works](CONTRIBUTING.md).
 
 ## Sister project
 
-[Agent360 Browser MCP](https://github.com/Agent360dk/browser-mcp)
+[Agent360 Browser MCP](https://github.com/agent360dev/browser-mcp)
 ([browsermcp.dev](https://browsermcp.dev)) is the browser, where this one is
 the Mac, on the same safety principles. Running both? [How they split the work](https://computermcp.dev/use-cases/with-browser-mcp/).
 
 ## Contributing
 
-A [good first issue](https://github.com/Agent360dk/computerMCP/labels/good%20first%20issue)
+A [good first issue](https://github.com/agent360dev/computerMCP/labels/good%20first%20issue)
 is a place to start. [How contributing works](CONTRIBUTING.md).
 
-If it works for you, a [star on GitHub](https://github.com/Agent360dk/computerMCP)
+If it works for you, a [star on GitHub](https://github.com/agent360dev/computerMCP)
 helps the next person find it.
 
 ## Who makes this
