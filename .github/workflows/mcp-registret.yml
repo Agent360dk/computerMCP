@@ -1,0 +1,67 @@
+name: mcp-registret
+
+# Annoncer en allerede udgivet npm-version i MCP-registret via GitHub OIDC.
+# Baseret paa browser-mcp: udgivelse.yml, jobbet registry (origin/main).
+# Kun manuel start fra main. Uden ship kontrolleres alt, men intet udgives.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Den allerede udgivne npm-version, fx 0.4.1'
+        type: string
+        required: true
+      ship:
+        description: 'Udgiv i MCP-registret. Uden flueben er det en proevekoersel.'
+        type: boolean
+        default: false
+
+concurrency:
+  group: mcp-registret
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+
+      # mcp-publisher er en tredjepartsbinaer med id-token til raadighed: fastlaast til en version og verificeret mod en kontrolsum
+      # (beregnet 1/10-2026 af den officielle udgivelse v1.8.1 paa github.com/modelcontextprotocol/registry), ikke `brew install`.
+      - name: installer mcp-publisher (fastlaast og verificeret)
+        run: |
+          set -euo pipefail
+          VER=1.8.1
+          case "$(uname -m)" in
+            arm64)  ARCH=arm64; SUM=e45e520892460732a4bdf37255576415d4a53ec171f8b913faf15bb1aef7cb77 ;;
+            x86_64) ARCH=amd64; SUM=88126981225e7714fcc6b7a10cdba4a80ae5901e9740a8c06d0d5195c8bc294c ;;
+            *) echo "ukendt arkitektur $(uname -m): ingen kontrolsum at verificere mod"; exit 1 ;;
+          esac
+          F="mcp-publisher_darwin_${ARCH}.tar.gz"
+          curl -fsSL --retry 3 --retry-all-errors --retry-delay 3 --connect-timeout 10 --max-time 45 -o "$RUNNER_TEMP/$F" "https://github.com/modelcontextprotocol/registry/releases/download/v${VER}/$F"
+          echo "${SUM}  $RUNNER_TEMP/$F" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/mcp-publisher-bin"
+          tar xzf "$RUNNER_TEMP/$F" -C "$RUNNER_TEMP/mcp-publisher-bin" mcp-publisher
+          echo "$RUNNER_TEMP/mcp-publisher-bin" >> "$GITHUB_PATH"
+
+      - name: MCP-registret (kontroller npm foer publicering)
+        env:
+          VERSION: ${{ inputs.version }}
+          SHIP: ${{ inputs.ship }}
+        run: |
+          flag=()
+          [[ "$SHIP" == "true" ]] && flag+=(--ship)
+          bash scripts/registry-udgiv.sh "$VERSION" ${flag[@]+"${flag[@]}"}
