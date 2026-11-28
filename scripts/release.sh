@@ -211,7 +211,7 @@ echo "== 2b/7 CI skal vaere groen paa den commit der udgives =="
 HEADSHA=$(git rev-parse HEAD)
 # ⛔ 7/10 (panel R8, E): en fejlet forespoergsel (net, GitHub-timeout) blev under
 #    set -e enten et tavst stop eller laest som «CI har ikke koert». Den er UKENDT.
-if ! CIDOM=$(gh run list -R Agent360dk/computerMCP -w CI --limit 100 \
+if ! CIDOM=$(gh run list -R agent360dev/computerMCP -w CI --limit 100 \
           --json headSha,conclusion,status \
           -q "[.[] | select(.headSha==\"$HEADSHA\")] | .[0].conclusion" 2>/dev/null); then
   echo "⛔ CI-status kunne ikke laeses fra GitHub (net eller timeout) - den er UKENDT, ikke «ikke koert»."
@@ -227,7 +227,7 @@ case "$CIDOM" in
     exit 1 ;;
   *)
     echo "⛔ CI er '$CIDOM' paa $(git rev-parse --short HEAD). Udgiver ikke."
-    echo "   gh run list -R Agent360dk/computerMCP -w CI --limit 3"
+    echo "   gh run list -R agent360dev/computerMCP -w CI --limit 3"
     exit 1 ;;
 esac
 

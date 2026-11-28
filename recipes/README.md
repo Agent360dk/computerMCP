@@ -26,7 +26,7 @@ have duplicate button names" is an opinion. "73 buttons, 47 unique names,
 
 ## Contributing one
 
-Open an [issue](https://github.com/Agent360dk/computerMCP/issues/new/choose)
+Open an [issue](https://github.com/agent360dev/computerMCP/issues/new/choose)
 with the recipe template, or send a pull request adding a file here. Both are
 equally welcome and the issue is less work.
 

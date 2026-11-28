@@ -13,7 +13,7 @@
   "documentation": "https://computermcp.dev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Agent360dk/computerMCP"
+    "url": "https://github.com/agent360dev/computerMCP"
   },
   "license": "MIT",
   "keywords": ["macos", "computer-use", "mcp", "accessibility", "security", "privacy", "background", "audit", "automation"],

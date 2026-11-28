@@ -10,9 +10,9 @@
 # /FORBEHOLD
 
 Install: `npx @agent360/computer-mcp` (ships a universal binary with an ad-hoc signature, not notarized; no Swift needed)
-Repository: https://github.com/Agent360dk/computerMCP
+Repository: https://github.com/agent360dev/computerMCP
 npm: @agent360/computer-mcp
-Registry name: io.github.Agent360dk/computer-mcp
+Registry name: io.github.agent360dev/computer-mcp
 Platform: macOS 14 or later. No Windows or Linux build exists.
 Licence: MIT
 AI-assisted install guide: https://computermcp.dev/llms-install.md

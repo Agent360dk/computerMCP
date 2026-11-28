@@ -55,7 +55,7 @@ try {
   check('2b et telefonnummer når aldrig filen', !/01 23 45 67|01234567/.test(readFileSync(fil, 'utf8')), sidste.what);
   check('2c en mailadresse når aldrig filen', !/alex@example\.com/.test(readFileSync(fil, 'utf8')));
   check('2d svaret siger at intet er sendt', /nothing was sent/.test(r.data?.note || ''), r.data?.note);
-  check('2e svaret har et færdigt delelink til GitHub', /^https:\/\/github\.com\/Agent360dk\/computerMCP\/issues\/new\?title=/.test(r.data?.share || ''));
+  check('2e svaret har et færdigt delelink til GitHub', /^https:\/\/github\.com\/agent360dev\/computerMCP\/issues\/new\?title=/.test(r.data?.share || ''));
   check('2f delelinket bærer heller ikke nummeret', !/01%2023%2045%2067|01234567/.test(r.data?.share || ''));
 
   const r2 = await kald('computer_learning', { what: '   ' });

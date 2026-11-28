@@ -6,13 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you - most of what is on the [wishlist](https://github.com/Agent360dk/computerMCP/blob/main/WISHLIST.md)
+        Thank you - most of what is on the [wishlist](https://github.com/agent360dev/computerMCP/blob/main/WISHLIST.md)
         started as one person saying "I wish it could...". Check it first; your idea may already have an issue
         you can join.
 
         One thing will not move: the three gates (redaction, consent, the audit log). An idea that weakens one
         needs a very good argument, and "it is more convenient" is not one. See
-        [CONTRIBUTING](https://github.com/Agent360dk/computerMCP/blob/main/CONTRIBUTING.md).
+        [CONTRIBUTING](https://github.com/agent360dev/computerMCP/blob/main/CONTRIBUTING.md).
   - type: textarea
     id: problem
     attributes:

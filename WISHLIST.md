@@ -4,7 +4,7 @@ The public list of what people have asked for, and what is still open. Curated b
 
 ## How to add a wish
 
-- **Easy:** [open a wish issue](https://github.com/Agent360dk/computerMCP/issues/new/choose) - there
+- **Easy:** [open a wish issue](https://github.com/agent360dev/computerMCP/issues/new/choose) - there
   are ready-made forms for an app whose window should always be blacked out, a secure field we are
   missing, and app-specific recipes.
 - **Faster:** ask the agent in your own session to "submit a wish for computer-mcp to do X". It knows
@@ -25,29 +25,29 @@ issue where the work and the discussion live - comment there to take it.
 **Small - a good first contribution:**
 
 - **`computer-mcp doctor`** - one command that says what is installed, granted and missing.
-  [#19](https://github.com/Agent360dk/computerMCP/issues/19)
+  [#19](https://github.com/agent360dev/computerMCP/issues/19)
 - **Setup guides for more clients** - Zed, Windsurf, Continue, LM Studio, Cline, Goose, Raycast.
-  [#20](https://github.com/Agent360dk/computerMCP/issues/20)
+  [#20](https://github.com/agent360dev/computerMCP/issues/20)
 - **Recipes for the native apps everyone uses** - Finder, Mail, Notes, System Settings, Safari.
-  [#21](https://github.com/Agent360dk/computerMCP/issues/21)
+  [#21](https://github.com/agent360dev/computerMCP/issues/21)
 - **`ARCHITECTURE.md`** - an English map of the code and a glossary of the Danish names.
-  [#22](https://github.com/Agent360dk/computerMCP/issues/22)
+  [#22](https://github.com/agent360dev/computerMCP/issues/22)
 - **`examples/`** - chat prompts, a 50-line agent of your own, a read-only demo.
-  [#23](https://github.com/Agent360dk/computerMCP/issues/23)
+  [#23](https://github.com/agent360dev/computerMCP/issues/23)
 - **An app for the redaction list** - the one that never closes.
-  [#1](https://github.com/Agent360dk/computerMCP/issues/1)
+  [#1](https://github.com/agent360dev/computerMCP/issues/1)
 
 **Larger - help wanted:**
 
 - **A real queue between agents** - fair order, a visible position, and the action continues by
   itself when it is its turn instead of "ask again in a moment".
-  [#17](https://github.com/Agent360dk/computerMCP/issues/17)
+  [#17](https://github.com/agent360dev/computerMCP/issues/17)
 - **Switch on by itself** - the icon at login, waking when something lands in the queue,
-  first-run permission setup. [#18](https://github.com/Agent360dk/computerMCP/issues/18)
+  first-run permission setup. [#18](https://github.com/agent360dev/computerMCP/issues/18)
 - **Hands-free and voice** - queued work moves on by itself, and the person can hear what is
-  waiting. A yes stays Touch ID. [#25](https://github.com/Agent360dk/computerMCP/issues/25)
+  waiting. A yes stays Touch ID. [#25](https://github.com/agent360dev/computerMCP/issues/25)
 - **Recipes as MCP resources** - so every agent reads the right recipe before it drives an app.
-  [#24](https://github.com/Agent360dk/computerMCP/issues/24)
+  [#24](https://github.com/agent360dev/computerMCP/issues/24)
 - **A running server never tells you it is out of date.** Measured 20/9, and it cost a real day:
   nineteen servers were alive on this machine, eighteen of them started the day before. A process
   carries the code it was born with. It should compare the running file against the package on
@@ -66,10 +66,10 @@ issue where the work and the discussion live - comment there to take it.
     question. A question waits about ten minutes instead of one.
   - **Work in apps behind yours** (first planned as 0.3.0).
   - **A prebuilt universal binary**, so `npx` works without Swift
-    ([#3](https://github.com/Agent360dk/computerMCP/issues/3)), and
-    **`computer_wait_for`** ([#2](https://github.com/Agent360dk/computerMCP/issues/2)).
+    ([#3](https://github.com/agent360dev/computerMCP/issues/3)), and
+    **`computer_wait_for`** ([#2](https://github.com/agent360dev/computerMCP/issues/2)).
   - **`computer_pending` should be able to notify, not just answer** - the banner covers questions;
-    a queue that says what is waiting *now* is [#17](https://github.com/Agent360dk/computerMCP/issues/17).
+    a queue that says what is waiting *now* is [#17](https://github.com/agent360dev/computerMCP/issues/17).
 - **0.2.0** (GitHub release only; on npm with 0.4.1) - background by default
   (`CMCP_BACKGROUND=0` turns it off), `computer_pending`, three ways a secret could escape closed,
   the accessibility tree no longer hands over what the screenshot hides, search strings off the
@@ -108,7 +108,7 @@ bug and we want it as one.
 **S - Keyboard layouts.** Typing goes in as Unicode, which should work on any
 layout. Should. If your layout produces something else, we want the case.
 
-**M - Recipes per app.** ([the format and the first example](recipes/); open: [#21](https://github.com/Agent360dk/computerMCP/issues/21)) Every large Mac app has its own accessibility quirks -
+**M - Recipes per app.** ([the format and the first example](recipes/); open: [#21](https://github.com/agent360dev/computerMCP/issues/21)) Every large Mac app has its own accessibility quirks -
 what Xcode calls a button, where Finder hides the path bar, why Slack's message
 box is three elements deep. A recipe is a short markdown file: here is how you
 drive this app reliably. This is the kind of knowledge that only exists in the
@@ -177,7 +177,7 @@ than reading:
   only edge is that the consent is real, that is the argument to answer first.
 
 **S - Client integrations.** Recipes for Zed, Windsurf, Continue, LM Studio and
-whatever appears next. ([#20](https://github.com/Agent360dk/computerMCP/issues/20))
+whatever appears next. ([#20](https://github.com/agent360dev/computerMCP/issues/20))
 
 ---
 

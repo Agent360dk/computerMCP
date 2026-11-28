@@ -85,7 +85,7 @@ def udbredelse():
     for navn, sti in [("uge", "last-week"), ("maaned", "last-month")]:
         d, _ = hent(f"https://api.npmjs.org/downloads/point/{sti}/@agent360/computer-mcp", True)
         ud[f"npm_{navn}"] = d.get("downloads") if d else None
-    d, _ = hent("https://api.github.com/repos/Agent360dk/computerMCP", True)
+    d, _ = hent("https://api.github.com/repos/agent360dev/computerMCP", True)
     ud["stjerner"] = d.get("stargazers_count") if d else None
     ud["forks"] = d.get("forks_count") if d else None
     return ud
@@ -124,7 +124,7 @@ def naer_os(tekst, vindue=700):
     meldte det som en usandhed om os. En vagt der raaber ulv er naesten lige
     saa slem som en der tier. Nu ses kun tekst taet paa vores eget navn."""
     ud = []
-    for m in re.finditer(r"computer-?mcp|Agent360dk", tekst or "", re.I):
+    for m in re.finditer(r"computer-?mcp|Agent360dk|agent360dev", tekst or "", re.I):
         ud.append((tekst or "")[max(0, m.start() - vindue): m.end() + vindue])
     return "\n".join(ud) if ud else ""
 

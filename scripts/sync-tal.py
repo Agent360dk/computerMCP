@@ -73,7 +73,7 @@ quitting apps, waiting for something to appear, writing into a field behind
 another window, and asking you for a password without the model ever seeing it.
 Those ship with {v}, which is built and tested but not published yet.</p>
 <p>Everything else on this page works with what you install today. If you want
-all of them now, <a href="https://github.com/Agent360dk/computerMCP">build from
+all of them now, <a href="https://github.com/agent360dev/computerMCP">build from
 source</a>: about thirty-five seconds, and nothing to download.</p>
 </div>"""
 
@@ -353,7 +353,7 @@ if re.fullmatch(r'\d+\.\d+\.\d+', UDGIVET):
 
 _rep = io.open(os.path.join(ROD, 'README.md'), encoding='utf-8').read()
 _npm = re.sub(r'<img src="docs/[^>]*>\n\n', '', _rep, count=1)
-_npm = _npm.replace('](docs/', '](https://github.com/Agent360dk/computerMCP/blob/main/docs/')
+_npm = _npm.replace('](docs/', '](https://github.com/agent360dev/computerMCP/blob/main/docs/')
 _npmsti = os.path.join(ROD, 'mcp-server/README.md')
 if io.open(_npmsti, encoding='utf-8').read() != _npm:
     io.open(_npmsti, 'w', encoding='utf-8').write(_npm)

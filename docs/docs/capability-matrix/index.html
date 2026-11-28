@@ -179,7 +179,7 @@ main.wrap>*:not(.subhero){max-width:820px}
     <a class="opt" href="/security.html">Security</a>
     <a class="opt" href="/learn/mcp-security/">Learn</a>
     <a class="opt" href="/blog/">Blog</a>
-    <a class="star" href="https://github.com/Agent360dk/computerMCP" aria-label="Star Computer MCP on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</a>
+    <a class="star" href="https://github.com/agent360dev/computerMCP" aria-label="Star Computer MCP on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</a>
   </nav>
 </div></header>
 
@@ -200,7 +200,7 @@ main.wrap>*:not(.subhero){max-width:820px}
 <h2>Walls that exist because the tool is not you</h2>
 <div class="scroll"><table>
 <tr><th style="width:220px">Wall</th><th style="width:110px"></th><th>What actually happens</th></tr>
-<tr><td>macOS permissions</td><td><span class="k d">by design</span></td><td>Accessibility and Screen Recording must be granted by a human, once, in System Settings. No tool can grant them to itself - that is the whole point of them. <span class="k u">unmeasured:</span> which process the grant attaches to when the server is started by an MCP client over <code>npx</code>, and whether Screen Recording survives an upgrade. Accessibility did (<a href="https://github.com/Agent360dk/computerMCP/issues/4">issue #4</a>).</td></tr>
+<tr><td>macOS permissions</td><td><span class="k d">by design</span></td><td>Accessibility and Screen Recording must be granted by a human, once, in System Settings. No tool can grant them to itself - that is the whole point of them. <span class="k u">unmeasured:</span> which process the grant attaches to when the server is started by an MCP client over <code>npx</code>, and whether Screen Recording survives an upgrade. Accessibility did (<a href="https://github.com/agent360dev/computerMCP/issues/4">issue #4</a>).</td></tr>
 <tr><td>Touch ID, biometrics</td><td><span class="k x">will not</span></td><td>Cannot be simulated, and should not be. A fingerprint prompt is a human saying yes with their body.</td></tr>
 <tr><td>Passwords, 2FA codes, CAPTCHAs</td><td><span class="k d">by design</span></td><td>The agent never receives one. <code>computer_ask_user</code> puts the cursor in the field and names the app and window - in the menu bar icon in background mode, in a dialog otherwise - and you type on your own keyboard. <code>computer_type</code> refuses password fields, checked before every character. It returns <em>true</em> or <em>false</em> - never text. There is deliberately no route through this server for a secret to reach a model.</td></tr>
 </table></div>
@@ -264,7 +264,7 @@ main.wrap>*:not(.subhero){max-width:820px}
 <div class="box"><p>In <code>CMCP_MODE=readonly</code> only the fourteen reading tools are listed at all. A model that can see a tool will eventually try it, and a refusal per call is noise.</p></div>
 
 <h2>If you hit a wall that is not here</h2>
-<p>Then this page is incomplete, and that is worth more to us than a bug report. <a href="https://github.com/Agent360dk/computerMCP/issues/new/choose">Tell us what you tried</a> - describe it rather than attaching the screenshot, since the whole point is that the image may hold something you did not mean to share.</p>
+<p>Then this page is incomplete, and that is worth more to us than a bug report. <a href="https://github.com/agent360dev/computerMCP/issues/new/choose">Tell us what you tried</a> - describe it rather than attaching the screenshot, since the whole point is that the image may hold something you did not mean to share.</p>
 
 <h2>Related</h2>
 <p><a href="/learn/mcp-security/">MCP security: what a server can reach, and how to bound it</a><br>

@@ -3,7 +3,7 @@
 ## Reporting
 
 Email **hello@agent360.dk**, or open a private advisory at
-https://github.com/Agent360dk/computerMCP/security/advisories.
+https://github.com/agent360dev/computerMCP/security/advisories.
 
 If you find a way past one of the three gates described in the
 [security model](https://computermcp.dev/security.html), that is precisely what

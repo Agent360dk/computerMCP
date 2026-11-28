@@ -30,7 +30,7 @@ claude mcp add --scope user computer -- npx -y @agent360/computer-mcp@latest
 Or, inside Claude Code, as a plugin pinned to the version npm serves:
 
 ```text
-/plugin marketplace add Agent360dk/computerMCP
+/plugin marketplace add agent360dev/computerMCP
 /plugin install computer-mcp@agent360
 ```
 
@@ -102,6 +102,6 @@ server without saying plainly what that combination gives up.
 
 If macOS behaves differently from the above - for instance if upgrading the
 package re-prompts for permissions (measured not to happen for Accessibility, issue #4;
-Screen Recording after an upgrade is unmeasured) - the maintainers want to hear it: https://github.com/Agent360dk/computerMCP/issues
+Screen Recording after an upgrade is unmeasured) - the maintainers want to hear it: https://github.com/agent360dev/computerMCP/issues
 
 Homepage: https://computermcp.dev - MIT licence - macOS only.

@@ -172,7 +172,7 @@ main.wrap>*:not(.subhero){max-width:820px}
     <a class="opt" href="/security.html">Security</a>
     <a class="opt" href="/learn/mcp-security/">Learn</a>
     <a class="opt" href="/blog/">Blog</a>
-    <a class="star" href="https://github.com/Agent360dk/computerMCP" aria-label="Star Computer MCP on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</a>
+    <a class="star" href="https://github.com/agent360dev/computerMCP" aria-label="Star Computer MCP on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</a>
   </nav>
 </div></header>
 
@@ -191,7 +191,7 @@ main.wrap>*:not(.subhero){max-width:820px}
 <p>Different from the entry above: there, <em>everything</em> is empty. Here it is one app, and the cause is that app rather than your setup.</p>
 <p>Chromium builds its accessibility tree lazily, and an Electron app can ship without ever enabling it - which is why a bare accessibility call finds 8 nodes and no buttons in Slack or VS Code while other apps return hundreds. <strong>This server switches the tree on itself</strong> before it looks, so that case is handled: measured on a VS Code fork with two windows open, 0 buttons before and 728 after, same windows, same moment. If an Electron app still comes back thin, the tree was switched on and genuinely holds little.</p>
 <p>What no accessibility API can reach is an app that paints its own controls onto a canvas and publishes nothing - some games, some plotting and design tools. There the only route left is a screenshot and a click by coordinate.</p>
-<div class="box"><p><strong>Tell them apart:</strong> run <code>computer_inspect</code> on a second app. If that one is full, the first app is the one holding out. Fall back to screenshots and coordinates for it, accept that this is more brittle, and if you work out a reliable path, <a href="https://github.com/Agent360dk/computerMCP/tree/main/recipes">write it down as a recipe</a>.</p></div>
+<div class="box"><p><strong>Tell them apart:</strong> run <code>computer_inspect</code> on a second app. If that one is full, the first app is the one holding out. Fall back to screenshots and coordinates for it, accept that this is more brittle, and if you work out a reliable path, <a href="https://github.com/agent360dev/computerMCP/tree/main/recipes">write it down as a recipe</a>.</p></div>
 
 <h2>Permission denied, but you granted permission</h2>
 <p class="sym">"Accessibility access missing" even though the checkbox is on.</p>
@@ -202,7 +202,7 @@ main.wrap>*:not(.subhero){max-width:820px}
 <p class="sym">Screenshots come back with <code>redactedRegions: 0</code>.</p>
 <p>Usually correct: there was nothing sensitive on screen. But it is also what you see when the scan cannot see anything at all, which is the dangerous version of the same number.</p>
 <p>Two ways to tell them apart. <code>computer_inspect</code> on the app with the field should return nodes marked <code>"secure": true</code>. And if <code>computer_windows</code> is also empty, read the first entry on this page.</p>
-<div class="box"><p><strong>A field that stays visible when it should not is a security bug here, not a feature request.</strong> There is an <a href="https://github.com/Agent360dk/computerMCP/issues/new/choose">issue form</a> for it. Describe the field rather than attaching the screenshot - the whole point is that the image holds something you did not want to share.</p></div>
+<div class="box"><p><strong>A field that stays visible when it should not is a security bug here, not a feature request.</strong> There is an <a href="https://github.com/agent360dev/computerMCP/issues/new/choose">issue form</a> for it. Describe the field rather than attaching the screenshot - the whole point is that the image holds something you did not want to share.</p></div>
 
 <h2>The click landed somewhere else entirely</h2>
 <p class="sym">The agent clicked a coordinate it read from a screenshot, and hit the wrong thing.</p>

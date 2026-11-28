@@ -38,7 +38,7 @@ registret() {
   curl -sf "https://registry.modelcontextprotocol.io/v0/servers?search=computer-mcp" \
     | python3 -c "
 import json, sys
-NAVN = 'io.github.Agent360dk/computer-mcp'
+NAVN = 'io.github.agent360dev/computer-mcp'
 d = json.load(sys.stdin)
 f = [e for e in d.get('servers', []) if e.get('server', {}).get('name') == NAVN
      and e.get('_meta', {}).get('io.modelcontextprotocol.registry/official', {}).get('isLatest')]

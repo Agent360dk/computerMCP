@@ -89,7 +89,7 @@ import io, re, sys
 rod = sys.argv[1]
 s = io.open(rod + '/README.md', encoding='utf-8').read()
 s = re.sub(r'<img src="docs/[^>]*>\n\n', '', s, count=1)
-s = s.replace('](docs/', '](https://github.com/Agent360dk/computerMCP/blob/main/docs/')
+s = s.replace('](docs/', '](https://github.com/agent360dev/computerMCP/blob/main/docs/')
 io.open(rod + '/mcp-server/README.md', 'w', encoding='utf-8').write(s)
 print('   npm-README: %d linjer, udledt af repoets' % s.count(chr(10)))
 PYEOF
