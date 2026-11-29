@@ -421,7 +421,10 @@ for (const gammel of [false, true]) {
     /static let STOP_TAST = UInt32\(kVK_ANSI_Period\)/.test(sw) && /static let STOP_MODIFIKATORER = UInt32\(cmdKey \| optionKey \| controlKey\)/.test(sw)
     && /if aktivt, escRef == nil \{\n\s+escRegistreret = handlerOk && RegisterEventHotKey\(UInt32\(kVK_Escape\), 0,/.test(sw) && /\} else if !aktivt, let r = escRef \{\n\s+UnregisterEventHotKey\(r\)/.test(sw)
     && /genveje\.vedStop = \{ ikon\.stopAlleNu\(kilde: "stop-all-hotkey"\) \}/.test(sw) && /genveje\.vedEsc = \{ ikon\.stopAlleNu\(kilde: "stop-all-esc-loan"\) \}/.test(sw)
-    && /aktivtLaan = a; laanTil = til\n\s+laanOpdateret\(\)/.test(sw)
+    // 29/11 (S2b27 overlevede, fremmed Mac 46220678763): regexen ovenfor fandt det STAAENDE laan og lod Touch ID-laanet
+    //    miste Esc uset. Nu skal HVER tildeling af et laan efterfoelges af laanOpdateret() - og der er mindst to (Touch ID og staaende).
+    && (sw.match(/aktivtLaan = a; laanTil = til\n/g) || []).length >= 2
+    && (sw.match(/aktivtLaan = a; laanTil = til\n\s+laanOpdateret\(\)/g) || []).length === (sw.match(/aktivtLaan = a; laanTil = til\n/g) || []).length
     && /if genvejeVirker\(\) \{ stop\.keyEquivalentModifierMask = \[\.control, \.option, \.command\] \}/.test(sw)
     && !/"period"|"\.":|: 47[,\s]/.test(taster)
     // R53 (Opus): kaploebet (lukket laan saetter ikke Esc), fd-genbrug, eksklusiv registrering, menuen lover kun en virkende genvej
