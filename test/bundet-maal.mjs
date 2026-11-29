@@ -402,6 +402,18 @@ for (const [nr, tekst, args, rolle] of [
     klik.length === 0 && r.fejl && /could not be confirmed just before acting/.test(r.tekst), `klik ${klik.length} · spurgt ${spoerger.gangeSpurgt()} · ` + r.tekst.slice(0, 120));
   srv.kill();
 }
+// 11a-kilde · 29/11 (Q26 overlevede, fremmed Mac 46220678763): siden R9d doemmer ét opslag ejer OG knap, og hver kalder af
+//      knapErFarlig har allerede afvist et opslag uden `found` (ejer-opslaget, appKlik, nuKlik, igenKlik, nuKoordinat - maalt
+//      for klik med og uden app og for traek). Grenen kan derfor ikke naas udefra i dag; den er forsvar i dybden. Den holdes
+//      som kildekontrakt: et opslag der intet fandt, er FARLIGT (spoerg/afvis), aldrig ufarligt.
+{
+  const src = readFileSync(join(ROOT, 'mcp-server', 'index.js'), 'utf8');
+  const fra = src.indexOf('async function knapErFarlig('), til = src.indexOf('\n}\n', fra);
+  const krop = fra >= 0 && til > fra ? src.slice(fra, til) : '';
+  check('11a-kilde knapErFarlig: et opslag der intet fandt, doemmes farligt (fejler lukket), ogsaa naar opslaget kaster',
+    /\n\s+if \(!d\?\.found\) return true;\n/.test(krop) && /\} catch \{ return true; \}/.test(krop) && !/if \(!d\?\.found\) return false/.test(krop),
+    krop ? `${krop.length} tegn` : 'knapErFarlig ikke fundet');
+}
 {
   const SEND = { would_press: { name: 'Send', role: 'AXButton', window: 'WhatsApp', frame: { x: 570, y: 605, w: 30, h: 30 } } };
   const { srv, rpc, kald, hj, spoerger } = klient({
