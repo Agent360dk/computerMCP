@@ -22,6 +22,12 @@ const V = JSON.parse(readFileSync(join(ROOT, 'mcp-server', 'package.json'), 'utf
 const GIT = execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
 const GREN = `release-${V}-dok`;
 
+const FOER = '0.1.0';   // en udgivet version foer V (sync-tal.py kender dens vaerktoejstal)
+function foerUdgivelsen(K) {
+  if (V === FOER) throw new Error(`proeven forudsaetter en pakkeversion efter ${FOER}`);
+  writeFileSync(join(K, 'PUBLICERET'), FOER + '\n');
+  execFileSync('python3', ['scripts/sync-tal.py'], { cwd: K, stdio: 'pipe' });
+}
 function opsaet(navn) {
   const D = mkdtempSync(join(tmpdir(), `cmcp-efter-${navn}-`));
   const K = join(D, 'repo'), BARE = join(D, 'origin.git'), BIN = join(D, 'bin'), LOG = join(D, 'kald.log');
@@ -30,8 +36,14 @@ function opsaet(navn) {
   for (const f of ['tools/dok-pr.sh', 'tools/faerdiggoer-udgivelsen.sh', 'scripts/sync-tal.py'])
     writeFileSync(join(K, f), readFileSync(join(ROOT, f)));
   const g = (...a) => execFileSync(GIT, a, { cwd: K, stdio: 'pipe', encoding: 'utf8' });
-  g('add', '-A', 'tools', 'scripts');
-  g('-c', 'user.name=p', '-c', 'user.email=p@example.invalid', 'commit', '-qm', 'proeve: arbejdstraeets vaerktoejer', '--allow-empty');
+  // 29/11 (fremmed Mac 46220678763): efter 0.4.1 staar main selv i «efter udgivelsen»
+  //    (PUBLICERET = pakkens version). Klonen fik saa ingen aendringer at lave, F3 dumpede og
+  //    F5 doede i `git commit` («nothing to commit»). Proeven stiller klonen i tilstanden FOER
+  //    udgivelsen (PUBLICERET = 0.1.0, siderne synkroniseret), uanset hvad main staar paa.
+  foerUdgivelsen(K);
+  g('add', '-A', 'tools', 'scripts', 'PUBLICERET', 'README.md', 'docs', 'mcp-server/README.md', 'server.json',
+    'plugin/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json');
+  g('-c', 'user.name=p', '-c', 'user.email=p@example.invalid', 'commit', '-qm', 'proeve: arbejdstraeets vaerktoejer, foer udgivelsen', '--allow-empty');
   g('checkout', '-q', '-B', 'main');
   execFileSync(GIT, ['clone', '-q', '--bare', K, BARE]);
   g('remote', 'set-url', 'origin', BARE); g('fetch', '-q', 'origin'); g('branch', '-q', '-u', 'origin/main');

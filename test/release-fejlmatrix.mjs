@@ -51,7 +51,13 @@ function scenarie(navn, { gh = {}, npm = {}, git = {}, env = {}, foer = null, ru
   writeFileSync(join(K, 'test', 'run-all.sh'), `#!/bin/sh\n${runAll}\n`);
   chmodSync(join(K, 'scripts', 'build-release.sh'), 0o755); chmodSync(join(K, 'test', 'run-all.sh'), 0o755);
   const gitK = (...a) => execFileSync(GIT, a, { cwd: K, stdio: 'pipe', encoding: 'utf8' });
-  gitK('-c', 'user.name=p', '-c', 'user.email=p@example.invalid', 'commit', '-qam', 'proeve: stubbe');
+  // 29/11 (fremmed Mac 46220678763): efter 0.4.1 staar main selv paa PUBLICERET = V, saa
+  //    release.sh havde intet at committe og S5 saa aldrig «gh pr create». Klonen stilles i
+  //    tilstanden FOER udgivelsen, uanset hvad main staar paa.
+  writeFileSync(join(K, 'PUBLICERET'), '0.1.0\n');
+  execFileSync('python3', ['scripts/sync-tal.py'], { cwd: K, stdio: 'pipe' });
+  gitK('add', '-A');
+  gitK('-c', 'user.name=p', '-c', 'user.email=p@example.invalid', 'commit', '-qam', 'proeve: stubbe, foer udgivelsen');
   gitK('checkout', '-q', '-B', 'main');           // kun i klonen i tmp
   execFileSync(GIT, ['clone', '-q', '--bare', K, BARE]);
   gitK('remote', 'set-url', 'origin', BARE); gitK('fetch', '-q', 'origin');
