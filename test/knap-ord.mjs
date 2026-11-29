@@ -135,6 +135,54 @@ check('15 klik uden app, ukendt ejer: intet klik, ingen spurgt', klikket() === f
 // R27 (10/10): et klik med `app`, hvis punkt ikke kan bindes til et vindue i programmet (6: intet fundet,
 // 8: opslaget fejler), afvises nu FOER spoergsmaalet - et ja til et klik der ikke kan bindes, var spildt.
 check('10 kalibrering: porten spurgte et menneske om 1, 2, 4 og 7 - ikke om 6 og 8 (afvist foer spoergsmaalet, R27) eller 11-16', spoerger.gangeSpurgt() === 4, `spurgt ${spoerger.gangeSpurgt()} gange`);
+
+// 17-20 (0.4.2, review-team F2.2, MAALT mod 12a997f): de knapper der mistede arbejde uden et spoergsmaal.
+// Gennem den rigtige tryk-vej i `allow`, ikke kun ordlisten: intet tryk, og mennesket blev spurgt.
+for (const [nr, navn] of [['17', 'Discard All Changes'], ['18', 'Discard All 3 Files'], ['19', 'Empty Bin'], ['20', 'Forkast ændringer']]) {
+  knap(navn); f = trykket(); spurgt = spoerger.gangeSpurgt();
+  await kald('computer_press', { app: 'com.apple.TextEdit', title: navn });
+  check(`${nr} en knap der hedder «${navn}», trykkes IKKE uden et ja`, trykket() === f && spoerger.gangeSpurgt() === spurgt + 1,
+        `tryk ${trykket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
+}
+ved('Replace All'); f = klikket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+check('21 et klik der rammer «Replace All», sker IKKE uden et ja', klikket() === f && spoerger.gangeSpurgt() === spurgt + 1);
+knap('Reverse'); f = trykket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_press', { app: 'com.apple.TextEdit', title: 'Reverse' });
+check('22 naer-ved-ordet «Reverse» trykkes uden at spoerge', trykket() === f + 1 && spoerger.gangeSpurgt() === spurgt);
+
+// 23 (0.4.2 r2, uafhaengigt review 20/11, F7, LAEST): et menupunkt der spoerger, fordi det ERSTATTER, blev begrundet
+//    med «This looks like it deletes or clears something». Grunden skal naevne det menupunktet goer, og den skal
+//    sammen med « If you allow it, this one action only.» kunne staa i ikonets 200 tegn (godkend.js `kort`).
+spurgt = spoerger.gangeSpurgt();
+await kald('computer_menu', { app: 'com.apple.TextEdit', path: 'Edit > Find > Replace All' });
+const menuTekst = spoerger.tekster().slice(spurgt).join(' ');
+const menuGrund = (menuTekst.match(/This may delete[^\n]*?certain\./) || [''])[0];
+check('23 menuens grund naevner erstat og kasser, og passer i ikonets 200 tegn',
+      spoerger.gangeSpurgt() === spurgt + 1 && /replace/.test(menuGrund) && /discard/.test(menuGrund) && !/deletes or clears/.test(menuTekst)
+        && (menuGrund + ' If you allow it, this one action only.').length <= 200,
+      `${menuGrund.length} tegn: ${menuGrund || menuTekst.slice(0, 160)}`);
+
+// 24-27 (delta-review 21/11, D1, MAALT paa 6f2b5c3): et LINK der kun indeholder «tilbage til» spurgte hver gang - i baggrund
+//    ventede hvert klik paa «Tilbage til forsiden» i menulinjen. macOS' egne knapper med frasen som hele navnet spoerger stadig.
+const link = (navn) => writeFileSync(KNAP, JSON.stringify({ ok: true, would_press: { name: navn, role: 'AXLink' } }));
+const vedRolle = (titel, rolle) => writeFileSync(AT, JSON.stringify({ ok: true, found: true, bundleId: 'com.apple.TextEdit', role: rolle, title: titel, window_number: 4242 }));
+link('Tilbage til forsiden'); f = trykket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_press', { app: 'com.apple.TextEdit', title: 'Tilbage til forsiden' });
+check('24 et tryk paa linket «Tilbage til forsiden» sker uden at spoerge', trykket() === f + 1 && spoerger.gangeSpurgt() === spurgt,
+      `tryk ${trykket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
+vedRolle('Gå tilbage til login', 'AXLink'); f = klikket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+check('25 et klik paa linket «Gå tilbage til login» sker uden at spoerge', klikket() === f + 1 && spoerger.gangeSpurgt() === spurgt,
+      `klik ${klikket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
+knap('Vend tilbage'); f = trykket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_press', { app: 'com.apple.TextEdit', title: 'Vend tilbage' });
+check('26 knappen «Vend tilbage» (macOS\' Revert paa dansk) trykkes IKKE uden et ja', trykket() === f && spoerger.gangeSpurgt() === spurgt + 1,
+      `tryk ${trykket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
+vedRolle('Letzte Version', 'AXButton'); f = klikket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+check('27 et klik paa knappen «Letzte Version» (macOS\' Revert paa tysk) sker IKKE uden et ja', klikket() === f && spoerger.gangeSpurgt() === spurgt + 1,
+      `klik ${klikket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
 srv.kill();
 console.log(fails.length ? `DUMPET: ${fails.length} tjek` : 'Alle tjek bestået.');
 process.exit(fails.length ? 1 : 0);

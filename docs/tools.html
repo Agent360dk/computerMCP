@@ -262,7 +262,7 @@ main.wrap>*:not(.subhero){max-width:820px}
 <p>Choose a menu item by its full path. Like <code>computer_press</code>, it goes through the accessibility API rather than the pointer: it reaches a window sitting <em>behind</em> another one, and nothing moves on your screen.</p>
 <pre><code>computer_menu  app="Google Chrome"  path="File > Print…"</code></pre>
 <div class="box warn"><p><b>Always give the whole path.</b> "Delete" exists in several menus, and hitting the wrong one is not a detail. A path that does not exist is refused with a pointer back to <code>computer_menus</code>, and a greyed-out item is refused as greyed-out rather than clicked into nothing.</p>
-<p><b>Items that look destructive ask every time, in every mode</b>, including <code>allow</code> - anything whose name contains delete, clear, erase, reset, trash or quit, in English or in the system language. That is a word match, so it can be wrong in both directions: the dialog therefore shows you the full path and says so. You decide, not the word list.</p></div>
+<p><b>Items that look destructive ask every time, in every mode</b>, including <code>allow</code> - anything whose name contains delete, clear, erase, reset, trash or quit, or the whole word discard, revert, replace, overwrite, empty or bin - in English, Danish or German. That is a word match, so it can be wrong in both directions: the dialog therefore shows you the full path and says so. You decide, not the word list.</p></div>
 
 <h3>computer_displays<span class="tier read">read</span></h3>
 <p>The displays, with a stable id for each, where it sits on the desktop and how big it is. Call it when a window is not where you expect: on a machine with several screens it is almost always on another one.</p>

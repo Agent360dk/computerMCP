@@ -96,6 +96,23 @@ jobs:
       - name: Pluginnet peger paa den version npm serverer
         run: node test/plugin-manifest.mjs
 
+      # 0.4.2 (review-team 19/11, F2.1): en tastefejl i CMCP_MODE giver readonly, ikke allow. Attrap-hjaelper.
+      - name: CMCP_MODE fejler lukket
+        run: node test/tilstand-tastefejl.mjs
+
+      # 0.4.2 (F2.2): knapper der kasserer, erstatter eller toemmer, spoerger - engelsk, dansk, tysk. Ren porttest.
+      - name: Farlige ord paa knapper og menuer
+        run: node test/farlige-ord.mjs
+
+      # 0.4.2 (F8): CMCP_BUDGET_SEK=nan/inf/kaempetal slaar ikke sloeringens faldbag fra. Attrap-hjaelper;
+      #    Budget.swift kompileres for sig.
+      - name: Hjaelperens tidsbudget
+        run: node test/budget-graense.mjs
+
+      # 0.4.2 (F2.3): hvert nyt program-id har en kilde, og spoerg-listen = sloeringslisten. Ren kildekontrol.
+      - name: Programlisterne
+        run: node test/app-lister.mjs
+
       - name: Det der IKKE er proevet her
         # En groen koersel maa ikke kunne forveksles med en fuld proeve.
         # DETTE job roerer ingen rigtig skaerm. Hele suiten koerer i fremmed-mac.yml paa GitHubs

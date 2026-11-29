@@ -3,6 +3,100 @@
 Newest first. Where a claim has a test, the test is named; what is not measured
 says so.
 
+## 0.4.2
+
+**A typo in `CMCP_MODE` no longer hands over the controls.** `read-only`,
+`readonly ` (with a space) and `ask ` all ran as `allow` in 0.4.1 - every write
+tool listed and carried out without a question - because the value was not
+trimmed and anything unknown fell back to `allow`. Now case and surrounding
+spaces do not matter, unset or empty is still `allow`, and any other value runs
+`readonly`. The server says so in one stderr line that names the value and the
+valid ones, in `computer_permissions` (`modeWarning`), in the reason a refused
+write gives, and in its instructions to the model.
+`test/tilstand-tastefejl.mjs` checks all of it through a stub helper, including
+the refusal a write call gets.
+
+**More buttons that lose work now ask.** "Discard All Changes", "Discard All 3
+Files", "Forkast ændringer", "Kassér", "Empty Bin", "Move to Bin", "Papierkorb
+entleeren", "Replace", "Erstat", "Revert" and "Wipe" went through in 0.4.1: for
+a button the name is the only thing the gate can judge. A second word list,
+matched on whole words without regard to case or accents, adds discard, revert,
+wipe, replace, overwrite, empty, bin, purge, destroy and don't save, the Danish
+forkast, kassér, erstat, overskriv, tøm and gem ikke, and German words for the
+same and for delete, remove, reset, quit, close, sign out and uninstall. The
+English words also count in their -ing and past forms ("Discarding…",
+"Overwriting", "Wiped", "Discarded" and so on), and "Do Not Save" asks like
+"Don't Save"; whole words still, so "Replacement" and "Reversed" do not ask.
+"Replaced", "Overwritten" and "Destroyed" ask only as the whole name, so a status
+such as "Replaced 3 occurrences" does not, and the -s forms are not on the list:
+"Baby Wipes" and "Replaces part #123" are nouns and descriptions, not buttons. On
+purpose, "Replace All" in a find bar and "Don't Save" in a save dialog ask too:
+one question too many is cheaper than lost work. It is still a word list - a
+destructive button with a name it does not know goes through - and the README
+now says exactly that instead of "Anything that deletes or clears asks every
+time". `test/farlige-ord.mjs` holds the names and the near misses that must stay
+quiet (Reverse, Combine, Tømrer, Erstatning); `test/knap-ord.mjs` 17-22 presses
+and clicks them through the server.
+
+**macOS's own Danish and German buttons are on the list.** AppKit names "Discard
+Changes" "Annuller ændringer" in Danish, the Revert button "Vend tilbage" and
+"Letzte Version", and the Revert To menu "Tilbage til" - and those went through.
+They are matched as whole phrases, so "Annuller" (Cancel) and "Tilbage" (Back)
+alone still do not ask. "Vend tilbage", "Tilbage til" and "Letzte Version" ask
+only when the phrase is the whole name of the button or a whole step of the menu
+path, so a link such as "Tilbage til forsiden", "Gå tilbage til login" or "Letzte
+Version herunterladen" does not. macOS's own Revert commands with a longer name
+are on the list as whole names too: "Tilbage til gemt", "Tilbage til original",
+"Vend tilbage til snapshot…", "Zurück zur letzten Version", "Zurück zum Original"
+and the like, the Apple menu's "Log <name> ud…" (not a login such as "Log ind
+for at tjekke ud"), and "Annuller ændring" (Discard Change), which a longer name
+such as Notes' "Annuller ændring af rækkefølge på kolonne" (Cancel reorder
+column) does not trigger. Punctuation around a name does not make it another
+name ("Vend tilbage." still asks, and so does a back link with an arrow, "←
+Vend tilbage"). Where Apple
+translates Revert as "Tilbage", "Zurück", "Abbrechen" or "Standard" alone, a word
+list cannot tell it from Back, Cancel and Default, and it does not ask.
+`test/farlige-ord.mjs` 6 checks the list against the words of AppKit and of the
+apps in /System/Applications, AppKit, HIToolbox and Finder on the Mac it runs on
+(6g, 6n: every title whose English is a Revert command); `test/knap-ord.mjs` 24-27 presses and clicks such links and buttons
+through the server.
+
+**A name is compared the way a person reads it.** "Gem ikke", "Don't Save" and
+"Nicht sichern" went through when written with a no-break space (macOS uses one
+in some German buttons), two spaces, an invisible character such as a zero-width
+space or a soft hyphen, or full-width letters - and so did "Delete" and "Slet"
+from the older list. Names are now NFKC-normalised, invisible characters are
+tried both removed and as a space, and runs of spaces count as one. Letters from
+another alphabet that look Latin (a Cyrillic "с" in "Discard") are not folded.
+The consent question for a menu item now says it may delete, clear, discard,
+replace, close, quit or sign out something, instead of only "deletes or clears".
+
+**`CMCP_BUDGET_SEK` can no longer switch off or weaken a redaction fallback.**
+`nan` and `inf` were accepted, and a comparison with `nan` is never true, so a
+window the scan had not reached in time was not blacked out whole, and a very
+large number did the same. The server now accepts a plain number of seconds from
+0 up (digits and one decimal point, nothing else), uses 30 for anything above 30
+(the time a helper call may take), and the default 10 for anything else, with
+one stderr line. The helper applies the same rule to the same characters itself,
+so `1e2`, `0x10`, `+5` and `-0` get the default in both, and so does a value with
+an invisible character in it, such as a zero-width space; only ordinary spaces,
+tabs and line breaks around the number are ignored. Up to 30 s counts for
+`computer_find` and `computer_inspect`. Redaction keeps its own 10 s, whatever
+the value: a window it reaches later than 10 s into the scan is blacked out
+whole, so a higher budget cannot bring back the precise but possibly incomplete
+scan that was rolled back on 24 September 2026. A lower value still makes
+redaction stricter: 0 blacks out every window whole. `test/budget-graense.mjs`.
+
+**Programs added to the lists.** Ask once per session: Alacritty under its real
+ID `org.alacritty` (0.4.1 only had `io.alacritty`, so Alacritty never asked),
+IntelliJ IDEA and PyCharm Community, VSCodium and VSCodium Insiders. Ask every
+time and black out: KeePassXC, Enpass (both the download from enpass.io and the
+Mac App Store version, which has its own ID) and the Proton Pass app. Each ID is
+taken from the maker's own source, listed in `test/app-lister.mjs`. GoLand, Rider,
+CLion, PhpStorm, Android Studio, Strongbox, Keeper and NordPass are not on the
+lists yet: their IDs could not be confirmed from such a source. None of the new
+IDs has been measured on a running copy of the app.
+
 ## 0.4.1
 
 **The first npm release since 0.1.0.** 0.2.1, 0.2.2 and 0.4.0 were never published to npm (0.2.0 only as a GitHub
