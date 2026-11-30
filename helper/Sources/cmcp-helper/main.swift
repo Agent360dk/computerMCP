@@ -999,19 +999,24 @@ case "click":
     let klikFoer = Skaerm.stand()
     let klikAntal = max(1, args.int("count") ?? 1)
     var klikGjort = 0
-    var klikMaal = Skaerm.maalt(tilPid: klikPid, flyttedeMarkoer: klikPid == nil) {
-        klikGjort = Input.click(x: x, y: y, button: args.str("button") ?? "left",
-                                count: klikAntal, tilPid: klikPid, vindue: klikVindue)
-    }
+    // ⛔ 29/11 (Fremmed Mac 46265601092): maalingen bagefter (forrestLige) kan vente 1 s.
+    //    Den ventetid maa ikke loebe, mens menuen staar aaben. Menuen lukkes foer maalingen.
+    klikGjort = Input.click(x: x, y: y, button: args.str("button") ?? "left",
+                            count: klikAntal, tilPid: klikPid, vindue: klikVindue)
     // R51 (Opus M2): et stop foer FOERSTE klik - intet er sket, saa nettene koeres ikke (en menu nu er menneskets).
     if klikGjort == 0 {
         Out.fail("stopped before the click (the screen loan ended or the person pressed Stop all agents now) - no click was sent",
-                 code: "screen-taken-back", extra: ["did": [] as [String]].merging(klikMaal) { a, _ in a })
+                 code: "screen-taken-back", extra: ["did": [] as [String]])
     }
+    var klikMaal: [String: Any] = [:]
     // Aabnede klikket bagved en menu paa menneskets skaerm, lukkes den igen (Skaerm.lukNyMenu).
     if klikMenuVagt, let pid = klikPid, let menu = Skaerm.lukNyMenu(pid: pid, foer: menuerFoer) {
         klikMaal.merge(menu) { _, ny in ny }
+    } else {
+        usleep(120_000)   // samme ventetid som Skaerm.maalt, saa et program der henter sig frem naar at blive maalt
     }
+    // Menuens felter vinder over maalingen (took_screen, why). Maalingen fylder resten ud.
+    klikMaal.merge(Skaerm.svar(tilPid: klikPid, flyttedeMarkoer: klikPid == nil, foer: klikFoer)) { a, _ in a }
     // ⛔ R28 R6 (Opus A4): nu hvor et klik lander bagved, kan det ramme et link eller en knap, der
     //    henter programmet frem - og svaret sagde took_screen:false. Samme regel som et tryk: kom
     //    programmet frem af klikket, gives forgrunden tilbage, og svaret siger det.

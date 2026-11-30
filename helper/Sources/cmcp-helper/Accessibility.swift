@@ -287,6 +287,39 @@ enum AX {
         attr(el, name) as? String
     }
 
+    /// Lukker en aaben menu i programmet med AXCancel. Kun det fokuserede element, dets
+    /// foraelder og hoejst fire boern - en fuld gennemgang haenger, mens menuen spores.
+    /// Tidsfristen er kort, saa et tavst trae ikke aeder menunettets budget (Escape er den
+    /// anden vej). System-vid er den frist, elementerne faktisk arver (R31 F7).
+    static func annullerAabneMenuer(pid: pid_t) {
+        AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.05)
+        let app = AXUIElementCreateApplication(pid)
+        func rolle(_ e: AXUIElement) -> String? {
+            var r: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(e, kAXRoleAttribute as CFString, &r) == .success else { return nil }
+            return r as? String
+        }
+        func boern(_ e: AXUIElement) -> [AXUIElement] {
+            var v: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(e, kAXChildrenAttribute as CFString, &v) == .success else { return [] }
+            return (v as? [AXUIElement]) ?? []
+        }
+        func annuller(_ e: AXUIElement) {
+            guard rolle(e) == "AXMenu" else { return }
+            _ = AXUIElementPerformAction(e, kAXCancelAction as CFString)
+        }
+        var f: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &f) == .success,
+              let raw = f, CFGetTypeID(raw) == AXUIElementGetTypeID() else { return }
+        let el = raw as! AXUIElement
+        annuller(el)
+        for b in boern(el).prefix(4) { annuller(b) }
+        var foraelder: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(el, kAXParentAttribute as CFString, &foraelder) == .success,
+              let praw = foraelder, CFGetTypeID(praw) == AXUIElementGetTypeID() else { return }
+        annuller(praw as! AXUIElement)
+    }
+
     static func children(_ el: AXUIElement) -> [AXUIElement] {
         (attr(el, kAXChildrenAttribute as String) as? [AXUIElement]) ?? []
     }
