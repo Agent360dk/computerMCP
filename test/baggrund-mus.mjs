@@ -118,22 +118,52 @@ try {
     const rul = (koer('find', '--app', C, '--role', 'AXPopUpButton', '--title', 'menu-A', '--limit', '1').matches || [])[0];
     const iC = rul && koer('at', '--app', C, '--x', String(rul.center.x), '--y', String(rul.center.y));
     const foerC = forrest();
+    const laesMenu = () => {
+      const tael = ((koer('find', '--app', C, '--role', 'AXStaticText', '--contains', 'menu:', '--limit', '1').matches || [])[0] || {});
+      return String(tael.value ?? tael.name ?? '');
+    };
+    // ⛔ 14/10 og igen 29/11 (46265601092): taelleren blev laest, foer den naaede at opdatere.
+    //    Vent til aabnet = lukket og mindst én aabning er set. 0 = 0 er starttilstanden,
+    //    ikke et svar, og et fast 300 ms var for kort, naar maskinen havde koert i timevis.
+    const ventLukket = async (maxMs, mindstAabnet) => {
+      const start = Date.now();
+      let t = laesMenu();
+      while (Date.now() - start < maxMs) {
+        const m = /aabnet (\d+) lukket (\d+)/.exec(t);
+        if (m && Number(m[1]) >= mindstAabnet && m[1] === m[2]) return t;
+        await vent(100);
+        t = laesMenu();
+      }
+      return t;
+    };
+    const tal = (t) => { const m = /aabnet (\d+) lukket (\d+) noed (\d+)/.exec(t); return m ? m.slice(1).map(Number) : null; };
     const svar = rul ? koer('click', '--app', C, '--x', String(rul.center.x), '--y', String(rul.center.y), '--window', String(iC.window_number), '--menu-vagt') : {};
     check('5a et klik bagved der aabner en menu: svaret siger menu_opened, menu_closed og took_screen',
       svar.ok === true && svar.menu_opened === true && svar.menu_closed === true && svar.took_screen === true, JSON.stringify(svar).slice(0, 260));
-    await vent(300);
-    const tael = ((koer('find', '--app', C, '--role', 'AXStaticText', '--contains', 'menu:', '--limit', '1').matches || [])[0] || {});
-    const tekst = String(tael.value ?? tael.name ?? '');
+    const tekst = await ventLukket(1500, 1);
     check('5b ...menuen blev lukket af os (Escape), ikke af proevemaalets noedstop efter 3 s', /aabnet 1 lukket 1 noed 0/.test(tekst), tekst);
     check('5c ...forreste program er uaendret', forrest() === foerC, `${foerC} → ${forrest()}`);
     // 5g: UDEN --menu-vagt (under laan / i forgrunden) maa menuen aabnes, og nettet lukker den ikke.
-    await vent(3500);
-    const foer5g = String(((koer('find', '--app', C, '--role', 'AXStaticText', '--contains', 'menu:', '--limit', '1').matches || [])[0] || {}).name || '');
+    const foer5g = await ventLukket(4000, 1);
+    const foerTal = tal(foer5g);
     const svar5g = koer('click', '--app', C, '--x', String(rul.center.x), '--y', String(rul.center.y), '--window', String(iC.window_number));
-    await vent(3600);   // proevemaalets noedstop lukker den efter 3 s
-    const efter5g = String(((koer('find', '--app', C, '--role', 'AXStaticText', '--contains', 'menu:', '--limit', '1').matches || [])[0] || {}).name || '');
+    // Noedstoppet er 3 s paa proevemaalets egen koe. Et fast 3,6 s kan vaere for kort under belastning.
+    // Lukker nettet den, annulleres noedstoppet - saa et noed der IKKE stiger, er nettet der lukkede.
+    let efter5g = foer5g;
+    for (let i = 0; i < 25 && foerTal; i++) {
+      await vent(200);
+      efter5g = laesMenu();
+      const e = tal(efter5g);
+      if (!e) continue;
+      if (e[2] > foerTal[2]) break;
+      if (e[1] !== foerTal[1] && e[2] === foerTal[2]) break;
+    }
+    const eTal = tal(efter5g);
     check('5g uden menuvagt (laan): nettet lukker IKKE menuen - den blev staaende til proevemaalets noedstop',
-      /aabnet 1 lukket 1 noed 0/.test(foer5g) && svar5g.ok === true && svar5g.menu_opened === undefined && /aabnet 2 lukket 2 noed 1/.test(efter5g), `${foer5g} → ${efter5g} · ${JSON.stringify(svar5g).slice(0, 120)}`);
+      foerTal && eTal && foerTal[0] === 1 && foerTal[1] === 1 && foerTal[2] === 0
+      && svar5g.ok === true && svar5g.menu_opened === undefined
+      && eTal[0] === foerTal[0] + 1 && eTal[1] === foerTal[1] + 1 && eTal[2] === foerTal[2] + 1,
+      `${foer5g} → ${efter5g} · ${JSON.stringify(svar5g).slice(0, 120)}`);
   } else {
     console.log('SPRUNGET OVER: 4 (5a-5c og 5g viser en menu paa skaermen - koer med CMCP_FREMMED_MASKINE=1) - bevist intet, ikke bestaaet');
   }
@@ -265,7 +295,10 @@ try {
   check('5h nettet: praecist menulaget; Escape kun hvis menuen STADIG er aaben; en ulaeselig liste er «ukendt», aldrig «lukket»',
     /\(w\[kCGWindowLayer as String\] as\? Int\) == lag/.test(sk)
     && /if stadig\.intersection\(nye\)\.isEmpty \{/.test(sk)
-    && /guard let nu = menuer\(pid\) else \{ ukendt = true; break \}/.test(sk));
+    && /guard let nu = menuer\(pid\) else \{ ukendt = true; break \}/.test(sk)
+    && /let lukFrist = Date\(\)\.addingTimeInterval\(1\.2\)/.test(sk)
+    && /AX\.annullerAabneMenuer\(pid: pid\)/.test(sk)
+    && /klikGjort = Input\.click\([\s\S]*?if klikGjort == 0 \{[\s\S]*?Skaerm\.lukNyMenu\(pid: pid, foer: menuerFoer\)[\s\S]*?Skaerm\.svar\(tilPid: klikPid/.test(m));
 } finally {
   for (const b of boern) { try { b.kill(); } catch {} }
   rmSync(ARB, { recursive: true, force: true });

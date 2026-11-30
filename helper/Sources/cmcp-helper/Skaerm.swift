@@ -276,11 +276,16 @@ enum Skaerm {
     /// ⛔ MAALT 10/10: et klik, tryk eller tast i et program BAGVED kan aabne en menu. Menuen
     ///    tegnes paa menneskets skaerm, og mens den er aaben, fanger den mus og tastatur. Porten
     ///    afviser de kendte tilfaelde; det her er nettet under dem: aabnede handlingen en menu,
-    ///    lukkes den med Escape i programmets egen koe (maalt: lukker den; AXCancel kan ikke -
-    ///    programmets trae svarer ikke, mens menuen er aaben, maalt 10/10), og svaret siger det.
+    ///    lukkes den med Escape i programmets egen koe, og svaret siger det.
     ///    R28 (Astra): Escape sendes kun, hvis menuen STADIG er aaben lige foer - ellers kunne den
     ///    annullere noget andet i programmet. Og en liste der ikke kunne laeses er «ukendt», aldrig
     ///    «lukket». Kun naar serveren siger det (--menu-vagt): under laan maa en menu aabnes.
+    ///    ⛔ 29/11 (Fremmed Mac 46265601092, mutationsbeviset): ét Escape og 0,6 s lukkede den IKKE.
+    ///    Svaret sagde menu_opened sand og menu_closed falsk; proevemaalets noedstop (3 s) lukkede
+    ///    den bagefter. Samme proeve var groen i suiten tidligere i koerslen. Under belastning naar
+    ///    det foerste Escape frem, foer sporingen tager imod en tast, og saa bliver menuen staaende.
+    ///    Nu gentages Escape, og AXCancel proeves én gang (samme vej som rullemenuen), inden for
+    ///    1,2 s - under noedstoppet.
     static func lukNyMenu(pid: pid_t, foer: Set<Int>?, ventMs: Int = 500) -> [String: Any]? {
         guard let foer else {
             return ["menu_check": "unknown", "why": "whether a menu opened on the person's screen could not be checked (the window list could not be read)"]
@@ -305,19 +310,39 @@ enum Skaerm {
             return ["took_screen": true, "menu_opened": true, "menu_closed": true,
                     "why": "the action opened a menu on the person's screen; it closed again by itself. To use a menu, ask for the screen with computer_request_screen first."]
         }
-        for ned in [true, false] {
-            Input.post(CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: ned), pid)
-            usleep(20_000)
-        }
         var lukket = false, ukendt = false
-        for _ in 0..<15 {
-            guard let nu = menuer(pid) else { ukendt = true; break }
-            if nu.intersection(nye).isEmpty { lukket = true; break }
-            usleep(40_000)
+        var hvordan = ""
+        var sendteEscape = false, axProevet = false
+        let lukFrist = Date().addingTimeInterval(1.2)
+        while Date() < lukFrist && !lukket && !ukendt {
+            guard let nu0 = menuer(pid) else { ukendt = true; break }
+            if nu0.intersection(nye).isEmpty { lukket = true; break }
+            if !axProevet && sendteEscape {
+                hvordan = "accessibility cancel"
+                AX.annullerAabneMenuer(pid: pid)
+                axProevet = true
+            } else {
+                hvordan = "Escape"
+                for ned in [true, false] {
+                    Input.post(CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: ned), pid)
+                    usleep(20_000)
+                }
+                sendteEscape = true
+            }
+            for _ in 0..<8 {
+                guard let nu = menuer(pid) else { ukendt = true; break }
+                if nu.intersection(nye).isEmpty { lukket = true; break }
+                usleep(40_000)
+            }
         }
+        let whyLukket = hvordan == "accessibility cancel"
+            ? "the action opened a menu, which is drawn on the person's screen; it was closed again (accessibility cancel). To use a menu, ask for the screen with computer_request_screen first."
+            : hvordan == "Escape"
+                ? "the action opened a menu, which is drawn on the person's screen; it was closed again with Escape. To use a menu, ask for the screen with computer_request_screen first."
+                : "the action opened a menu on the person's screen; it closed again by itself. To use a menu, ask for the screen with computer_request_screen first."
         var d: [String: Any] = ["took_screen": true, "menu_opened": true, "menu_closed": lukket,
                                 "why": lukket
-                                    ? "the action opened a menu, which is drawn on the person's screen; it was closed again with Escape. To use a menu, ask for the screen with computer_request_screen first."
+                                    ? whyLukket
                                     : "the action opened a menu on the person's screen, and closing it with Escape did not work - it may still be open"]
         if ukendt { d["menu_check"] = "unknown" }
         return d

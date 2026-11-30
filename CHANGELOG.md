@@ -3,6 +3,22 @@
 Newest first. Where a claim has a test, the test is named; what is not measured
 says so.
 
+## Unreleased
+
+**A menu opened by a click behind is closed again, also on a loaded Mac.** On
+GitHub's Mac, run 46265601092, `test/baggrund-mus.mjs` was green in the suite and
+red in the mutation gate: the reply said `menu_opened: true` and `menu_closed:
+false`, and the test target's 3 s emergency stop closed the menu afterwards
+(checks 5a, 5b and, because that stop had already counted, 5g). One Escape and a
+0.6 s wait was not enough once the machine had been running for hours, and the
+focus measurement after the click can itself wait up to 1 s while the menu is
+still open. The menu is now closed before that measurement. Escape is sent
+again until the menu window is gone or 1.2 s have passed, and the menu is
+cancelled once through the accessibility action if Escape did not close it.
+The test waits until the target's counter settles instead of a fixed 300 ms
+and 3.6 s. Not measured on a foreign Mac in this change: the live click still
+needs a Mac with a screen.
+
 ## 0.4.1
 
 **The first npm release since 0.1.0.** 0.2.1, 0.2.2 and 0.4.0 were never published to npm (0.2.0 only as a GitHub

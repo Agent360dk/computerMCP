@@ -4836,8 +4836,8 @@
   "fil": "helper/Sources/cmcp-helper/Skaerm.swift",
   "par": [
    [
-    "            Input.post(CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: ned), pid)\n",
-    "            CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: ned)?.postToPid(pid)\n"
+    "                    Input.post(CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: ned), pid)\n",
+    "                    CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: ned)?.postToPid(pid)\n"
    ]
   ],
   "proeve": "test/sikker-frigivelse.mjs",
