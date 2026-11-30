@@ -228,6 +228,7 @@ swift build -c release</code></pre>
 <h2>The write tools are not listed</h2>
 <p class="sym">The agent can look but says it has no way to click.</p>
 <p><code>CMCP_MODE=readonly</code> does not list them at all, on purpose: a model that can see a tool will eventually try it, and a refusal per call is noise. Set the mode to <code>ask</code> and restart the client.</p>
+<p>A value the server does not know - <code>read-only</code>, or a typo - also runs read-only, on purpose: a typo must not hand over the controls. <code>computer_permissions</code> names the value as <code>modeWarning</code>.</p>
 
 <h2>A dialog appeared and nothing happened</h2>
 <p class="sym">The action was refused with "said no or did not answer".</p>

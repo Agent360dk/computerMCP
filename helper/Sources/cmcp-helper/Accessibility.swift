@@ -716,7 +716,13 @@ enum AX {
         "com.bitwarden.desktop",
         "com.lastpass.LastPass",
         "com.dashlane.Dashlane",
-        "com.apple.Passwords"
+        "com.apple.Passwords",
+        // 0.4.2 (F2.3): samme tre som serverens ALWAYS_ASK_APPS (test/app-lister.mjs 3 = claims 41).
+        "org.keepassxc.keepassxc",
+        "me.proton.pass.electron",
+        "in.sinew.Enpass-Desktop.App",
+        // 0.4.2 r2 (F5): Enpass fra Mac App Store - et andet id end pakken fra enpass.io.
+        "in.sinew.Enpass-Desktop"
     ]
 
     /// ⛔ FUNDET AF SIKKERHEDSREVIEWET 20/9: et hul i produktets FOERSTE loefte.
@@ -904,6 +910,9 @@ enum AX {
         sloeringStoppede = []
         sloeringVinduer = 0
         let start = Date()
+        // ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F8): vindues-faldbagen, gennemgangens frist og Chromes web-omraade-frister
+        //    bruger ALDRIG mere end 10 s, uanset CMCP_BUDGET_SEK - se Budget.sloeringVindueFrist og rettelsen 24/9 nedenfor.
+        let vindueFrist = Budget.sloeringVindueFrist(tidsgraense)
         let deny = defaultDenyBundles.union(extraDeny)
         let visible = onScreenPIDs()
         let apps = allApps().filter { a in
@@ -1011,7 +1020,10 @@ enum AX {
                 //    der timer ud giver [], alt under dybde 40 naas aldrig).
                 //    Vindues-niveauet er tilbage paa 10, som i foraelderen. 30 bruges
                 //    KUN til programniveauets hele-billedet-faldbag, som er ny.
-                if Date().timeIntervalSince(start) > tidsgraense {
+                // ⛔ 0.4.2 r2 (F8): 0.4.2 gjorde CMCP_BUDGET_SEK=30 lovligt, og tjekket her brugte budgettet direkte -
+                //    det genskabte netop 24/9-svaekkelsen. Nu `vindueFrist` = min(budget, 10): budgettet kan kun goere
+                //    sloeringen strengere (0 svaerter hvert vindue), aldrig slappere end 24/9-tilstanden.
+                if Date().timeIntervalSince(start) > vindueFrist {
                     // ⛔ A4: kunne rammen ikke laeses, blev INTET tilfoejet - mens
                     //    `sloeringStoppede` paastod at vinduet var svaertet.
                     let hele = frame(win).map { [$0] } ?? cgRammer(pid: app.processIdentifier)
@@ -1050,9 +1062,9 @@ enum AX {
                     sidevindue = vf == nil || vsub == nil
                         || (vf!.w >= 200 && vf!.h >= 120)
                         || AX.chromeTaendtNu
-                        || AX.harWebOmraade(win, frist: start.addingTimeInterval(tidsgraense))
+                        || AX.harWebOmraade(win, frist: start.addingTimeInterval(vindueFrist))
                 }
-                if erChromium, sidevindue, !AX.harWebIndhold(win, frist: start.addingTimeInterval(tidsgraense)) {
+                if erChromium, sidevindue, !AX.harWebIndhold(win, frist: start.addingTimeInterval(vindueFrist)) {
                     let hele = frame(win).map { [$0] } ?? cgRammer(pid: app.processIdentifier)
                     out.append(contentsOf: hele.isEmpty ? [indenfor ?? heleSkaermen()] : hele)
                     if !chromeNoteSat {
@@ -1081,7 +1093,7 @@ enum AX {
                 //    INTET billede. Maalt alene: ét svigt paa 82 sek, én succes paa 27.
                 //    Nu stopper gennemgangen ved loftet, og vinduet svaertes HELT.
                 //    Det er samme regel som porten ovenfor - bare ogsaa midt i et vindue.
-                gennemgangFrist = start.addingTimeInterval(tidsgraense)
+                gennemgangFrist = start.addingTimeInterval(vindueFrist)
                 gennemgangOverskred = false
                 dybdeRamt = false
                 var vaultHer: String? = nil
@@ -1152,7 +1164,11 @@ enum AX {
     static var stoppedeTidligt = false
     /// R6: stoppede soegningen paa TIDEN (ikke kun fordi en gren ikke kunne laeses)? Styrer noten.
     static var tidSlut = false
-    static let tidsgraense: Double = Double(ProcessInfo.processInfo.environment["CMCP_BUDGET_SEK"] ?? "") ?? 10
+    /// ⛔ 0.4.2 (F8): nan/inf/negativ/kaempetal slog vinduets faldbag fra - se Budget.swift.
+    ///    Loftet 30 = serverens standardfrist for et hjaelperkald (helper.js callHelper): et budget
+    ///    over den naar aldrig at stoppe sig selv, foer serveren draeber kaldet.
+    ///    ⛔ 0.4.2 r2 (F8): 30 gaelder find og inspect. Sloeringen bruger hoejst 10 (Budget.sloeringVindueFrist).
+    static let tidsgraense: Double = Budget.sekunder(ProcessInfo.processInfo.environment["CMCP_BUDGET_SEK"], standard: 10, loft: 30)
 
     /// Sloeringens EGET loft - adskilt fra `tidsgraense` med vilje.
     ///

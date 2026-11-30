@@ -25,13 +25,17 @@ import { fileURLToPath } from 'url';
 import { TOOLS, TOOL_BY_NAME, describe } from './tools.js';
 import { spoergOmGoerSelv, laanSkaermen, tagMaaling, iHandling, handlingVenterStadig, kaldAfbrudt, restMs, stopAlleKald, kaldStoppet, afbrudtGrund } from './godkend.js';
 import { BESKED_APPS, beskedSlags, WEBMAIL, WEBCHAT, SENDE_ORD, tastSender, saetLaan, laanAktivt, laanTilTid, baggrundLaast, laanOejeblik } from './policy.js';
-import { TIER, ALWAYS_ASK_APPS, SPOERG_PR_SESSION, decide, currentMode, askHumanToDo, askTimeout, skaermVentetid, skaermUdenSpoergsmaal, menuSerFarlig, tastSerFarlig, baggrund, TAGER_SKAERMEN, KAN_STILLES, MANGLER_FOR_STILLE, kaldErStille, tagerSkaermen, resetSession, glemSessionsProgrammer, isSessionGranted, sessionsProgrammer } from './policy.js';
+import { TIER, ALWAYS_ASK_APPS, SPOERG_PR_SESSION, decide, currentMode, tilstandAdvarsel, rensBudget, askHumanToDo, askTimeout, skaermVentetid, skaermUdenSpoergsmaal, menuSerFarlig, tastSerFarlig, baggrund, TAGER_SKAERMEN, KAN_STILLES, MANGLER_FOR_STILLE, kaldErStille, tagerSkaermen, resetSession, glemSessionsProgrammer, isSessionGranted, sessionsProgrammer } from './policy.js';
 import { callHelper, HelperError, helperPath, frontmostBundleId, resolveBundleId, resolveApp, resolveAppStrict, afbrydSkaermKald, stopOgVent, nedlukningIGang } from './helper.js';
 import { record, scrubArgs, kendNoegler, fingerprint, AUDIT_PATH, noterVentende, ventende, KOE_PATH, kaedenHolder, SESSION, loggenKanSkrives, iKald } from './audit.js';
 import { medProgramLaas } from './programlaas.js';
 import { taelOgTael } from './sloejfe.js';
 import { statusStart, statusHandling, statusFaerdig, statusKlient, startIkon, STATUS_IKON_ID, statusVenter } from './status.js';
 import { startVagt } from './vagt.js';
+
+// ⛔ 0.4.2 (F8): CMCP_BUDGET_SEK renses FOER det foerste hjaelperkald - alle kald arver process.env.
+//    Linjen til mennesket skrives sammen med startlinjen nederst.
+const BUDGET_ADVARSEL = rensBudget();
 
 /// ⛔ Den saetning der laerer modellen at bruge den stille vej.
 ///
@@ -306,7 +310,10 @@ Everything is written to an append-only audit log with a rolling chain.`;
 
 const server = new Server(
   { name: 'computer-mcp', version: PKG.version },
-  { capabilities: { tools: { listChanged: true } }, instructions: VEJLEDNING }
+  // ⛔ 0.4.2 (F2.1): en CMCP_MODE der ikke kunne forstaas, koerer read-only. Modellen faar det at vide
+  //    her, saa den kan sige det til mennesket i stedet for at undre sig over de manglende haender.
+  { capabilities: { tools: { listChanged: true } },
+    instructions: VEJLEDNING + (tilstandAdvarsel() ? `\n\n${tilstandAdvarsel()} Tell the person this once.` : '') }
 );
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -889,7 +896,10 @@ export function hvorforSpoerg(name, args, { usloeretBillede, optagStart }) {
   if (name === 'computer_space') return 'This changes which desktop you are looking at.';
   if (name === 'computer_quit' || (name === 'computer_window' && args.button === 'close')) return 'Unsaved work in it can be lost.';
   if (name === 'computer_key') return 'This key combination can close, quit, delete or interrupt something, depending on the app it lands in.';
-  if (name === 'computer_menu') return 'This looks like it deletes or clears something - a guess from the words in the name. The path above is the part that is certain.';
+  // ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F7): her stod «deletes or clears» - ogsaa om «Edit > Replace» og «Discard
+  //    Changes», som 0.4.2 lod spoerge. Et samtykke til en forkert grund er ikke et samtykke. Teksten skal sammen med
+  //    « If you allow it, this one action only.» kunne staa i ikonets 200 tegn (godkend.js `kort`; knap-ord 23 maaler det).
+  if (name === 'computer_menu') return 'This may delete, clear, discard, replace, close, quit or sign out something - a guess from its name or shortcut. The path above is the part that is certain.';
   return null;
 }
 
@@ -1034,6 +1044,7 @@ async function runTool(name, args) {
         screenRecording: r.screenRecording,
         macos: r.macos,
         mode: currentMode(),
+        ...(tilstandAdvarsel() ? { modeWarning: tilstandAdvarsel() } : {}),
         auditLog: AUDIT_PATH,
         background: baggrund(),
         hint: (r.accessibility && r.screenRecording)
@@ -2353,7 +2364,7 @@ async function haandterKald(request) {
       let blevFarlig = false;
       for (const igenPunkt of igenPunkter) if (await knapErFarlig(name, args, igenPunkt)) { blevFarlig = true; break; }
       if (blevFarlig) {
-        return 'what is under that point changed while the agent waited into something that looks like it deletes, clears, quits or signs out (or a button whose name can no longer be read) - that is not what was approved, so nothing was done';
+        return 'what is under that point changed while the agent waited into something that looks like it deletes, clears, discards, replaces, closes, quits or signs out (or a button whose name can no longer be read) - that is not what was approved, so nothing was done';
       }
     }
     // ⛔ B5 (29/9, panelet): med laant skaerm TAGER agenten ikke skaermen fra et
@@ -2633,6 +2644,8 @@ process.stdin.on('end', lukPaent);
 // tilgaengeligheds-rettigheder og taeller med i «hvor mange agenter koerer».
 startVagt();
 const ikon = startIkon(join(dirname(fileURLToPath(import.meta.url)), 'vendor'));
+if (tilstandAdvarsel()) process.stderr.write(`[computer-mcp] ${tilstandAdvarsel()}\n`);
+if (BUDGET_ADVARSEL) process.stderr.write(`[computer-mcp] ${BUDGET_ADVARSEL}\n`);
 process.stderr.write(
   `[computer-mcp ${PKG.version}]${process.env.CMCP_OSASCRIPT ? ' asker=CUSTOM' : ''} mode=${currentMode()} background=${baggrund() ? 'on' : 'OFF - this server may take the screen'} helper=${helperPath() || 'MISSING'} log=${AUDIT_PATH} status-icon=${ikon}\n`
 );

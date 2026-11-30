@@ -39,7 +39,13 @@ export const ALWAYS_ASK_APPS = new Set([
   'com.apple.keychainaccess', 'com.apple.Passwords',
   'com.agilebits.onepassword', 'com.agilebits.onepassword7', 'com.1password.1password',
   'com.bitwarden.desktop', 'com.lastpass.LastPass', 'com.dashlane.Dashlane',
-  'com.maxgoedjen.Secretive.Host'
+  'com.maxgoedjen.Secretive.Host',
+  // 0.4.2 (review-team F2.3): kun id'er laest i leverandoerens egen kilde (test/app-lister.mjs KILDER).
+  //    Strongbox, Keeper og NordPass mangler, fordi deres id ikke kunne citeres derfra.
+  'org.keepassxc.keepassxc', 'me.proton.pass.electron', 'in.sinew.Enpass-Desktop.App',
+  // 0.4.2 r2 (uafhaengigt review 20/11, F5): Enpass fra Mac App Store har et andet id end pakken fra
+  //    enpass.io, og sammenligningen er eksakt. Kilde i test/app-lister.mjs KILDER.
+  'in.sinew.Enpass-Desktop'
 ]);
 
 /// Spoerger ÉN gang pr. program pr. session.
@@ -54,11 +60,16 @@ export const SPOERG_PR_SESSION = new Set([
   'com.apple.Terminal', 'com.googlecode.iterm2',
   'dev.warp.Warp-Stable', 'dev.warp.Warp-Preview',
   'co.zeit.hyper', 'net.kovidgoyal.kitty', 'io.alacritty',
+  'org.alacritty',                            // 0.4.2: Alacritty's egen Info.plist; io.alacritty bliver staaende
+  'com.vscodium', 'com.vscodium.VSCodiumInsiders',
   'com.mitchellh.ghostty', 'com.github.wez.wezterm', 'org.tabby',
   'com.microsoft.VSCode', 'com.microsoft.VSCodeInsiders',
   'com.todesktop.230313mzl4w4u92',            // Cursor
   'com.agent360.ide', 'dev.zed.Zed', 'com.exafunction.windsurf',
-  'com.jetbrains.intellij', 'com.jetbrains.pycharm', 'com.jetbrains.WebStorm'
+  'com.jetbrains.intellij', 'com.jetbrains.pycharm', 'com.jetbrains.WebStorm',
+  // 0.4.2: Community-udgaverne (intellij-community's egne byggefiler). GoLand, Rider, CLion,
+  //    PhpStorm og Android Studio mangler: deres id kunne ikke citeres fra en leverandoerkilde.
+  'com.jetbrains.intellij.ce', 'com.jetbrains.pycharm.ce'
 ]);
 
 /// Hvilke programmer har mennesket allerede sagt ja til i DENNE session?
@@ -86,11 +97,133 @@ const FARLIGE_MENUORD = [
   'afinstaller', 'uninstall', 'formater', 'format disk'
 ];
 
+/// ⛔ 0.4.2 (review-team 19/11, F2.2, MAALT mod 12a997f): listen ovenfor kendte ikke de
+///    knapper der koster arbejde uden at «slette» noget: «Discard All Changes» og «Discard
+///    All 3 Files» (VS Code, GitHub Desktop), «Empty Bin» og «Move to Bin» (britisk Finder),
+///    «Forkast ændringer», «Kassér», «Papierkorb entleeren», «Replace», «Erstat», «Revert»,
+///    «Wipe». For en KNAP (computer_press/computer_click) er ordene alt porten har - der er
+///    ingen genvej at falde tilbage paa, som for menuerne. README lovede «Anything that
+///    deletes or clears asks every time», og det holdt ikke for dem.
+///
+///    HELE ord her, ikke delstrenge: «bin» staar i «Combine», «tøm» i «Tømrer», «erstat» i
+///    «Erstatning». Sammenlignes uden accenter og i smaa bogstaver («Kassér» = «kasser»,
+///    «Löschen» = «loschen»), og ’ er '. Engelsk, dansk og tysk.
+///    Valgt med vilje, fordi et spoergsmaal for meget er billigere end tabt arbejde:
+///    - «Replace»/«Erstat»/«Ersetzen» spoerger ogsaa i en soegelinjes «Replace All», og
+///      «Find and Replace…» i en menu - en erstatning i et helt dokument er en skrivning.
+///    - «Don't Save»/«Gem ikke»/«Nicht sichern» i en gem-dialog kasserer ugemt arbejde.
+///    - «Empty» og «Bin» alene, fordi bekraeftelsesboksen kan hedde bare «Empty».
+/// ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F1, MAALT i AppKits egne oversaettelser paa macOS 26.4,
+///    Document.loctable og MenuCommands.loctable): macOS' EGNE knapper paa dansk og tysk slap
+///    igennem, mens README lovede dansk og tysk. «Discard Changes» hedder «Annuller ændringer»,
+///    knappen «Revert» hedder «Vend tilbage» og «Letzte Version», og menuen «Revert To» hedder
+///    «Tilbage til». Kun som HELE fraser: «Annuller» alene er Cancel, «Tilbage» alene er Back.
+///    test/farlige-ord.mjs 6 maaler listen mod AppKits tabeller, ogsaa paa den Mac den koerer paa.
+///    «Vend tilbage», «Tilbage til» og «Letzte Version» staar i HELE_NAVNE nedenfor (D1).
+const FARLIGE_HELE_ORD = [
+  'discard', 'revert', 'wipe', 'replace', 'overwrite', 'empty', 'bin', 'purge', 'destroy',
+  "don't save", 'dont save',
+  'forkast', 'kassér', 'erstat', 'overskriv', 'tøm', 'gem ikke',
+  'annuller ændringer',
+  'verwerfen', 'löschen', 'entfernen', 'papierkorb', 'entleeren', 'leeren', 'ersetzen',
+  'überschreiben', 'zurücksetzen', 'beenden', 'abmelden', 'deinstallieren', 'nicht sichern',
+  'nicht speichern', 'schließen'
+];
+/// ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F4, MAALT paa 0f4e76e): de engelske ord i boejet form gik
+///    igennem - «Discarding…», «Discarded», «Reverting», «Replacing», «Wiped», «Overwriting», «Purging»,
+///    «Destroying» - og det gjorde «Do Not Save», den lange form af «Don't Save». Hele ord ligesom listen
+///    ovenfor, saa «Replacement», «Purgatory» og «Reversed» gaar fri. Samme normalisering (navneUdgaver).
+///    Dansk og tysk er IKKE boejet (VURDERET): knapperne staar i bydeform/navneform, og de boejede former
+///    rammer almindelige ord («tømmer» = traelast, «kasserer» = kassemedarbejder, «entfernt» = fjern).
+/// ⛔ Delta-review 21/11 (D2, MAALT paa e28a59c): formerne med -s er navneord eller 3. person, aldrig en knaps
+///    bydeform, og de spurgte i «Baby Wipes», «Add Wet Wipes to cart», «Replaces part #123», «Empties return» og
+///    «Discards pile». De er fjernet. «Replaced», «Overwritten» og «Destroyed» spurgte i statustekst og titler
+///    («Replaced 3 occurrences», «Overwritten by sync», «Destroyed (film)») og staar nu i HELE_NAVNE: de spoerger
+///    kun som hele navnet. Resten af boejningen er uaendret.
+const BOEJEDE_FORMER = [
+  'discarding', 'discarded', 'reverting', 'reverted',
+  'wiping', 'wiped', 'replacing',
+  'overwriting', 'overwrote', 'emptying', 'emptied',
+  'purging', 'purged', 'destroying',
+  'do not save'
+];
+/// ⛔ Delta-review 21/11 (D1, MAALT paa 6f2b5c3): «tilbage til», «vend tilbage» og «letzte version» stod i listen
+///    ovenfor og spurgte HVOR SOM HELST i navnet. Saa spurgte almindelig navigation hver gang: «Tilbage til forsiden»,
+///    «Gå tilbage til login», «Vend tilbage til appen», «Letzte Version herunterladen» - og macOS' egne menupunkter
+///    «Flyt vindue tilbage til Mac» og «Skift tilbage til …». AppKits knapper og menupunkt hedder PRAECIS frasen
+///    (Document.loctable og MenuCommands.loctable, test/farlige-ord.mjs 6g), saa disse spoerger nu kun, naar frasen er
+///    HELE navnet eller et helt led i menustien («Arkiv > Tilbage til > Sidst gemte»), med eller uden «…» bagefter.
+///    Samme normalisering som resten (navneUdgaver). En falsk negativ her er en knap der hedder mere end frasen.
+///
+/// ⛔ Release-review 25/11 (R4, MAALT paa cf7b99a mod 5.363 menu- og knaptitler i denne Macs egne oversaettelsestabeller): D1 slap
+///    dermed ogsaa macOS' EGNE «Revert»-kommandoer fri paa dansk, for de hedder MERE end frasen: «Tilbage til gemt» (TextEdit,
+///    Terminal, Grapher, Billedfremviser), «Tilbage til original» (Fotos), «Vend tilbage til snapshot…» (Diskvaerktoej) m.fl. De
+///    spurgte paa 6f2b5c3, og de engelske titler spoerger. Hver titel staar nu her som HELT navn - ogsaa de tyske, som aldrig har
+///    spurgt («Zurück zur letzten Version», «Zurück zum Original»). test/farlige-ord.mjs 6j laeser titlerne fra programmernes egne
+///    tabeller paa den Mac proeven koerer paa, saa en ny titel fra Apple goer proeven roed. Kendt graense: hvor Apple oversaetter
+///    «Revert» til «Tilbage», «Zurück», «Abbrechen» eller «Standard» alene, kan ingen liste skelne det fra Back, Cancel og Default.
+const HELE_NAVNE = [
+  'vend tilbage', 'tilbage til', 'letzte version',
+  'tilbage til gemt', 'tilbage til original', 'tilbage til originalt mærke', 'tilbage til oprindelig lokalitet',
+  'tilbage til standard', 'tilbage til standarder', 'vend tilbage til snapshot', 'vend tilbage til sidst gemte version',
+  'tilbagestil',
+  // Genlaesningen R5 1-B (25/11, MAALT i Noter og AppKits Bindings.loctable): knappen «Discard Change» hedder PRAECIS «Annuller
+  // ændring». Som helt ORD spurgte den ogsaa inde i Noters «Annuller ændring af rækkefølge på kolonne» - det er Cancel reorder column.
+  'annuller ændring',
+  'zurück zur letzten version', 'zurück zum original', 'originalbeschriftung wiederherstellen', 'ursprünglichen ort wiederherstellen',
+  'replaced', 'overwritten', 'destroyed'
+];
+const udenAccenter = (s) => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’‘`´ʼ]/g, "'");
+const somMoenster = (o) => udenAccenter(o).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const HELE_ORD_RE = new RegExp('(^|[^\\p{L}\\p{N}])('
+  + [...FARLIGE_HELE_ORD, ...BOEJEDE_FORMER].map(somMoenster).join('|')
+  + ')(?=[^\\p{L}\\p{N}]|$)', 'u');
+// Hele leddet: frasen, intet andet. Et «…» bagefter (NFKC har gjort det til «...») tager udenKanter nedenfor, foer leddet sammenlignes
+// (genlaesningen R5, 25/11: regexens egen ellipse-del kunne derfor aldrig goere en forskel). «Log <navn> ud» er Apple-menuens Log Out paa dansk
+// («Log %@ ud…», AppKit): 'log ud' i listen ovenfor finder den ikke, fordi navnet staar imellem. Et navn, der begynder med «ind»
+// eller «på» som et helt ord, er et login («Log ind for at tjekke ud» paa en dansk betalingsside; genlaesningen R5 1-C, 25/11).
+// Navnet sammenlignes uden accenter, saa «på» staar her som «pa».
+const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\b|pa\\b).{1,80} ud)$', 'u');
+// Tegn der hverken er bogstaver eller tal i leddets ender taeller ikke med: «Vend tilbage.», «"Vend tilbage"» og «Tilbage til gemt …»
+// er stadig HELE navnet (release-review 25/11, 3b). Det der staar INDE i navnet, goer det til et andet navn («Tilbage til forsiden»).
+const udenKanter = (led) => led.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+
+/// Navnet som ordene sammenlignes med - i de udgaver et menneske ville laese som det samme.
+///
+/// ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F2+F3, MAALT paa 0f4e76e): «Gem<U+00A0>ikke»,
+///    «Don’t<U+00A0>Save», «Nicht<U+00A0>sichern» og «Gem  ikke» (to mellemrum) gik igennem, og
+///    det gjorde «Dis<U+200B>card», «Re<U+200D>vert», «ＤＩＳＣＡＲＤ» og fra den gamle liste
+///    «De<U+200B>lete» og «Sl<U+200B>et» ogsaa. AppKit bruger selv U+00A0 i tyske knaptekster
+///    («Alte Versionen löschen<U+00A0>…»), saa formen findes i macOS - resten kraever en side der
+///    navngiver sin knap saadan med vilje. Derfor, foer noget sammenlignes:
+///    1. NFKC: fuld bredde, faste mellemrum og ligaturer bliver til de almindelige tegn.
+///    2. Usynlige tegn (Unicode Default_Ignorable_Code_Point: U+200B-200F, U+00AD, U+2060-206F,
+///       U+FEFF, variantvaelgere …) proeves BAADE fjernet og som mellemrum. Fjernes de kun, kan en
+///       ordgraense forsvinde («Gem<U+200B>ikke» bliver «Gemikke») - laeren fra R22.
+///    3. Alle mellemrum, ogsaa flere i traek og tabulatorer, bliver ét.
+///    Er EN af udgaverne farlig, er navnet farligt: en falsk positiv koster ét spoergsmaal.
+///    Kendt graense (VURDERET): bogstaver fra et andet alfabet der ligner latinske (kyrillisk «с» i
+///    «Disсard») foldes ikke. Det kraever en forvekslingstabel, og ordlisten er stadig en heuristik.
+const USYNLIGE_TEGN = /\p{Default_Ignorable_Code_Point}/gu;
+const MELLEMRUM = /[\s\p{Z}]+/gu;
+function navneUdgaver(navn) {
+  const n = String(navn || '').normalize('NFKC');
+  return [...new Set([n.replace(USYNLIGE_TEGN, ''), n.replace(USYNLIGE_TEGN, ' ')]
+    .map((u) => u.replace(MELLEMRUM, ' ')))];
+}
+
+function navnErFarligt(udgave) {
+  const p = udgave.toLowerCase();
+  if (HELE_ORD_RE.test(udenAccenter(p))) return true;
+  // Hvert led i en menusti for sig (et knapnavn er ét led): «Arkiv > Tilbage til > Sidst gemte».
+  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(udenKanter(led)))) return true;
+  return FARLIGE_MENUORD.some(o => p.includes(o)) || LUKKE_ORD.test(p);
+}
+
 /// Ser stien farlig ud? Sammenlignes i smaa bogstaver, paa HELE stien - saa
 /// "Arkiv > Slet browserdata" fanges, og det goer "Rediger > Slet" ogsaa.
 export function menuSerFarlig(path) {
-  const p = String(path || '').toLowerCase();
-  return FARLIGE_MENUORD.some(o => p.includes(o)) || LUKKE_ORD.test(p);
+  return navneUdgaver(path).some(navnErFarligt);
 }
 
 /// ⛔ 1/10 (konsulent-panelet, maalt paa Gustavs Mac): Skaks danske menu siger
@@ -220,9 +353,70 @@ export function tastSerFarlig(combo) {
 
 export const MODES = new Set(['readonly', 'ask', 'allow']);
 
+/// Hvilken tilstand koerer serveren i, og var vaerdien til at forstaa?
+///
+/// ⛔ 0.4.2 (review-team 19/11, F2.1, MAALT mod 12a997f): `MODES.has(m) ? m : 'allow'`
+///    uden trim gjorde «read-only», «readonly » og «ask » til `allow` - fuld styring, og
+///    intet sagde det. En bruger der bad om at agenten kun maatte kigge, fik det modsatte.
+///    Nu som CMCP_BACKGROUND: en tastefejl slaar ikke beskyttelsen fra. Tom eller ikke sat =
+///    standarden (`allow`); en ukendt vaerdi fejler LUKKET til `readonly`, og det siges paa
+///    stderr, i computer_permissions og i instruktionerne til modellen (`tilstandAdvarsel`).
+export function tilstandOpslag() {
+  const raa = process.env.CMCP_MODE;
+  const m = String(raa ?? '').trim().toLowerCase();
+  if (m === '') return { mode: 'allow', ugyldig: null };
+  if (MODES.has(m)) return { mode: m, ugyldig: null };
+  return { mode: 'readonly', ugyldig: String(raa) };
+}
+
 export function currentMode() {
-  const m = (process.env.CMCP_MODE || 'allow').toLowerCase();
-  return MODES.has(m) ? m : 'allow';
+  return tilstandOpslag().mode;
+}
+
+/// Én saetning til mennesket og modellen, naar CMCP_MODE ikke kunne forstaas. Ellers null.
+export function tilstandAdvarsel() {
+  const { ugyldig } = tilstandOpslag();
+  if (ugyldig === null) return null;
+  return `CMCP_MODE=${JSON.stringify(ugyldig)} is not a mode, so this server runs read-only: only the tools that look are offered. `
+    + 'Valid values: readonly, ask, allow (allow when unset). Fix the value in the client config and restart the client.';
+}
+
+/// Hjaelperens tidsbudget (CMCP_BUDGET_SEK): standard og loft - de samme tal som
+/// Accessibility.swift `tidsgraense` (test/budget-graense.mjs 3b holder dem i takt).
+/// Loftet er serverens standardfrist for et hjaelperkald (helper.js `callHelper`, 30 s).
+export const BUDGET_STANDARD_SEK = 10;
+export const BUDGET_LOFT_SEK = 30;
+
+/// ⛔ 0.4.2 (GODKENDELSE-0.4.1 F8): vaerdien gik uset videre til hjaelperen. «nan» og «inf»
+///    slog vinduets faldbag i sloeringen fra (`x > nan` er altid falsk), og et kaempetal
+///    gjorde det samme. Renses her ved start, saa ALLE hjaelperkald arver en ren vaerdi
+///    (de arver process.env): et decimaltal fra 0 og op; over loftet bliver det loftet; alt
+///    andet fjernes, saa hjaelperen bruger sin standard. Returnerer en linje til stderr, eller null.
+///    0 er gyldigt: saa svaertes hvert vindue helt - den sikre retning.
+/// ⛔ 0.4.2 r2 (koordinatoren 21/11, MAALT i budget-graense 2b): `trim()` og Swifts `CharacterSet.whitespaces`
+///    er ikke det samme saet - Swift tog U+200B med, JavaScript tog U+FEFF med. «3<U+200B>» gav standarden her og
+///    3 hos hjaelperen. Nu trimmes kun disse tegn, skrevet ud i begge sprog (Budget.swift `mellemrum`), og et
+///    usynligt tegn et hvilket som helst sted goer vaerdien ugyldig: standarden og en linje paa stderr, i begge.
+export const BUDGET_MELLEMRUM = '\t\n\v\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000';
+const BUDGET_TRIM = new RegExp(`^[${BUDGET_MELLEMRUM}]+|[${BUDGET_MELLEMRUM}]+$`, 'g');
+export function rensBudget(env = process.env) {
+  if (env.CMCP_BUDGET_SEK === undefined) return null;
+  const raa = String(env.CMCP_BUDGET_SEK);
+  const t = raa.replace(BUDGET_TRIM, '');
+  if (t === '') { delete env.CMCP_BUDGET_SEK; return null; }
+  const v = /^(\d+(\.\d*)?|\.\d+)$/.test(t) ? Number(t) : NaN;
+  if (!Number.isFinite(v)) {
+    delete env.CMCP_BUDGET_SEK;
+    return `CMCP_BUDGET_SEK=${JSON.stringify(raa)} is not a number of seconds from 0 up, so the default (${BUDGET_STANDARD_SEK} s) is used.`;
+  }
+  if (v > BUDGET_LOFT_SEK) {
+    env.CMCP_BUDGET_SEK = String(BUDGET_LOFT_SEK);
+    return `CMCP_BUDGET_SEK=${JSON.stringify(raa)} is above the ${BUDGET_LOFT_SEK} s a helper call may take, so ${BUDGET_LOFT_SEK} s is used.`;
+  }
+  // ⛔ 0.4.2 r2 (F10): den TRIMMEDE tekst, ikke String(v). String(0.0000001) er «1e-7», og hjaelperen godtager nu
+  //    praecis dette moenster - en eksponent ville blive til standarden (10 s) i stedet for det strengere tal.
+  env.CMCP_BUDGET_SEK = t;
+  return null;
 }
 
 /// Baggrunds-tilstand: serveren maa ALDRIG tage skaermen.
@@ -545,7 +739,8 @@ export async function decide({ tier, targetBundleId, describe, alwaysAsk = false
   if (mode === 'readonly') {
     return {
       allow: false, asked: false,
-      reason: 'CMCP_MODE=readonly: only read tools are allowed. Set CMCP_MODE=ask to let the agent drive the machine.'
+      reason: tilstandAdvarsel()
+        || 'CMCP_MODE=readonly: only read tools are allowed. Set CMCP_MODE=ask to let the agent drive the machine.'
     };
   }
 

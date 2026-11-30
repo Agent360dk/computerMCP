@@ -1,4 +1,6 @@
 *.mutbak
+# .github/mutant-porte.py: markoeren for en fil der er muteret lige nu (0.4.2 r2, delta-review 21/11).
+.mutant-aktiv/
 .DS_Store
 .build/
 mcp-server/vendor/

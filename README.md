@@ -43,7 +43,7 @@ claude mcp add computer -- npx -y @agent360/computer-mcp
 - **Several can run at once.** No session lock, no one-at-a-time limit. Writes
   to the shared log take a short file lock, so two servers cannot break the
   chain between them.
-- **It will not go near your passwords.** Keychain, 1Password and five others
+- **It will not go near your passwords.** Keychain, 1Password and eight others
   are refused in the default mode (in the foreground - while an agent has the screen, or with `CMCP_BACKGROUND=0` - they ask every time), and password fields are blacked out while the
   screenshot is still in memory. A screen recording leaves password managers
   out, but does not black out password fields.
@@ -181,11 +181,11 @@ and that its chain holds.
 
 <!-- log-uddrag:start -->
 ```jsonl
-{"ts":"2026-10-31T22:35:10.230Z","session":"56f00545","call":"02bc741b","tool":"computer_type","tier":"write","args":{"app":{"length":8,"sha256_12":"78743a52a54c","salted":true},"text":{"length":37,"sha256_12":"cdde26c85cca","salted":true}},"target":"com.apple.TextEdit","mode":"allow","asker":"custom","decision":"allowed","asked":false,"reason":"CMCP_MODE=allow","l":1,"kaede":"4fb5f61a6e442962"}
-{"ts":"2026-10-31T22:35:10.231Z","session":"56f00545","call":"02bc741b","tool":"computer_type","tier":"write","target":"com.apple.TextEdit","phase":"executing","l":1,"kaede":"13cd03c71bfb3b38"}
-{"ts":"2026-10-31T22:35:10.321Z","session":"56f00545","call":"02bc741b","tool":"computer_type","outcome":"ok","effect":"sent","l":1,"kaede":"79696176e8603981"}
-{"ts":"2026-10-31T22:35:11.481Z","session":"56f00545","call":"ac33c074","tool":"computer_menu","tier":"write","args":{"app":{"length":6,"sha256_12":"2c65732d0d4e","salted":true},"path":"File > Move to Trash"},"target":"com.apple.finder","mode":"allow","asker":"menubar","presence":{"idle_at_ask":600,"idle_at_end":600,"server":"0.4.1","icon":"0.4.1","box":"on","sessions":1,"surface_derived":"box+menu"},"decision":"denied","asked":true,"reason":"background mode: nobody answered in the menu bar in time","l":1,"kaede":"ad20dddb1195fa7a"}
-{"ts":"2026-10-31T22:35:11.578Z","session":"56f00545","call":"5b15b900","tool":"computer_type","tier":"write","args":{"app":{"length":9,"sha256_12":"ac0afc1b1e97","salted":true},"text":{"length":7,"sha256_12":"f0b579393774","salted":true}},"target":"com.1password.1password","mode":"allow","asker":"custom","decision":"denied","asked":false,"reason":"background mode: this would need a dialog, and a dialog takes the screen (a password app can never be approved from the menu bar)","l":1,"kaede":"2332aa9606dd896e"}
+{"ts":"2026-11-20T21:41:55.872Z","session":"2a27ada4","call":"f64e8f2d","tool":"computer_type","tier":"write","args":{"app":{"length":8,"sha256_12":"4f6d06f3dd6b","salted":true},"text":{"length":37,"sha256_12":"7480fb236185","salted":true}},"target":"com.apple.TextEdit","mode":"allow","asker":"custom","decision":"allowed","asked":false,"reason":"CMCP_MODE=allow","l":1,"kaede":"a3a975b52dce8898"}
+{"ts":"2026-11-20T21:41:55.874Z","session":"2a27ada4","call":"f64e8f2d","tool":"computer_type","tier":"write","target":"com.apple.TextEdit","phase":"executing","l":1,"kaede":"da132d137a1c84c3"}
+{"ts":"2026-11-20T21:41:56.211Z","session":"2a27ada4","call":"f64e8f2d","tool":"computer_type","outcome":"ok","effect":"sent","l":1,"kaede":"8d5345a3026c3285"}
+{"ts":"2026-11-20T21:41:58.078Z","session":"2a27ada4","call":"5205f8ce","tool":"computer_menu","tier":"write","args":{"app":{"length":6,"sha256_12":"d90bdf0ed223","salted":true},"path":"File > Move to Trash"},"target":"com.apple.finder","mode":"allow","asker":"menubar","presence":{"idle_at_ask":600,"idle_at_end":600,"server":"0.4.2","icon":"0.4.2","box":"on","sessions":1,"surface_derived":"box+menu"},"decision":"denied","asked":true,"reason":"background mode: nobody answered in the menu bar in time","l":1,"kaede":"bb082e9b724bb6c1"}
+{"ts":"2026-11-20T21:41:58.360Z","session":"2a27ada4","call":"8a1ef283","tool":"computer_type","tier":"write","args":{"app":{"length":9,"sha256_12":"19455f256ebf","salted":true},"text":{"length":7,"sha256_12":"726ce5f08ef6","salted":true}},"target":"com.1password.1password","mode":"allow","asker":"custom","decision":"denied","asked":false,"reason":"background mode: this would need a dialog, and a dialog takes the screen (a password app can never be approved from the menu bar)","l":1,"kaede":"18548d2504eed480"}
 ```
 <!-- log-uddrag:end -->
 
@@ -246,6 +246,10 @@ the client and check `computer_permissions` again.
 | `ask` | The first write asks in the menu bar icon; if the icon is not running, it is refused in background mode and opens a dialog in the foreground. One yes grants the session. Password managers are refused (in the foreground - while an agent has the screen, or with `CMCP_BACKGROUND=0` - they ask every time), terminals and editors ask once per session. |
 | `allow` | **Default.** Writes proceed without asking, still logged. Password managers are *still* refused (in the foreground - while an agent has the screen, or with `CMCP_BACKGROUND=0` - they ask every time), terminals and editors ask once per session, and in background mode anything that would need a dialog waits in the menu bar instead. |
 
+Case and surrounding spaces do not matter, and unset or empty means `allow`. Any other value -
+`read-only`, say - is not guessed at: the server runs `readonly` and says why on stderr, in
+`computer_permissions` (`modeWarning`) and in its instructions to the model.
+
 `CMCP_ASK_TIMEOUT` (seconds, default 60) controls how long a dialog waits before it refuses. A
 consent dialog appears only in the foreground, for a question the menu bar icon may never approve or
 when the icon is not running; every other consent question waits in the icon (see *The menu bar
@@ -258,12 +262,15 @@ a consent question in the icon: at 45 or less it ends that soon, and above 600 i
 default, and the agent uses them without asking - the same way a browser tool
 drives a browser. Two gates survive that, and they are the two that matter:
 
-- **Password managers are refused.** Keychain, 1Password and five others, in
+- **Password managers are refused.** Keychain, 1Password and eight others, in
   every mode, even after you have said yes; in the foreground (while an agent has
   the screen, or with `CMCP_BACKGROUND=0`) they ask every time instead. That is the whole difference
   between *you may work* and *you may have my passwords*.
-- **Anything that deletes or clears asks every time**, recognised from the words
-  in the action itself.
+- **A menu item or button whose name looks like it deletes, clears, discards or
+  replaces asks every time** - Delete, Clear, Discard, Revert, Replace, Empty Bin,
+  Quit and the like, in English, Danish and German. That is a word list, so a
+  destructive button with a name it does not know goes through; for menu items a
+  shortcut such as Cmd+Q or Cmd+Delete counts too.
 
 Everything else goes straight through and straight into the log.
 
@@ -476,7 +483,8 @@ all this product puts on your screen, and neither ever takes focus.
   typed into a chat is refused, because there it sends; in mail it is just a new
   line. If the conversation or the text changes after you say yes, nothing is
   sent. A button whose name looks like it deletes, clears, removes, resets,
-  quits, signs out or uninstalls asks every time, and the question names it («Click on screen at 10, 10 - on «Delete» in Finder»);
+  discards, reverts, replaces, overwrites, empties, quits, signs out or uninstalls
+  (English, Danish or German) asks every time, and the question names it («Click on screen at 10, 10 - on «Delete» in Finder»);
   if it is a different button when the click is about to happen, nothing is
   clicked. What it cannot see: apps not on the list, and messages sent by other
   tools your client allows, such as browser automation or `osascript`.

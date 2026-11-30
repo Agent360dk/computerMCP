@@ -165,8 +165,10 @@ check('harWebIndhold soeger dybere end web-omraadet (dybde 8)', niv >= 9, `soege
 check('harWebIndhold har en frist og svarer «ikke laesbart» naar den er naaet',
       /static func harWebIndhold\(_ win: AXUIElement, frist: Date/.test(sw) && /if Date\(\) > frist \{ return false \}/.test(sw),
       'en langsom Chrome faar sloeringen til at haenge forbi serverens 45 s');
+// 0.4.2 r2 (F8): gennemgangens frist hedder nu `vindueFrist` = Budget.sloeringVindueFrist(tidsgraense), hoejst 10 s.
 check('porten i sloeringen giver den gennemgangens frist',
-      /!AX\.harWebIndhold\(win, frist: start\.addingTimeInterval\(tidsgraense\)\)/.test(sw), 'porten kan haenge uden loft');
+      /!AX\.harWebIndhold\(win, frist: start\.addingTimeInterval\(vindueFrist\)\)/.test(sw)
+        && /let vindueFrist = Budget\.sloeringVindueFrist\(tidsgraense\)/.test(sw), 'porten kan haenge uden loft');
 check('tree_building-tjekket har sin egen frist', /let frist = Date\(\)\.addingTimeInterval\(3\)/.test(sw) && /harWebIndhold\(win, frist: frist\)/.test(sw),
       'et tomt find kan haenge');
 check('kun vinduer med side-stoerrelse svaertes for et ubygget trae',

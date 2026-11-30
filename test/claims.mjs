@@ -1459,7 +1459,11 @@ esac
       // 7/11 (dialogproeven paa 0.4.1, MAALT): `vaultNavne` i Accessibility.swift er SOEGEORD, der genkender en dansk
       //    adgangskode-side paa dens titel («adgangskodeadministrator», «adgangskoder») - de matches, de vises aldrig.
       //    Kun netop den liste undtages, fra erklaeringen til dens «]»; en dansk streng foer eller efter den er stadig roed.
-      if (/^static let vaultNavne = \[/.test(t)) iVaultListe = true;
+      // 25/11 (kernens proevesaet paa 0.4.2, MAALT: 12 strenge): `FARLIGE_HELE_ORD` og `HELE_NAVNE` i policy.js er det samme -
+      //    macOS' egne knap- og menutitler paa dansk og tysk («Gem ikke», «Tilbage til gemt»), som kun bygger to regexer
+      //    (HELE_ORD_RE, HELT_NAVN_RE) og aldrig vises. Kun de to lister i netop den fil, med samme regel som vaultNavne.
+      if (/^static let vaultNavne = \[/.test(t)
+          || (fil === 'mcp-server/policy.js' && /^const (FARLIGE_HELE_ORD|HELE_NAVNE) = \[/.test(t))) iVaultListe = true;
       if (iVaultListe) {
         // R25 (Opus, MAALT): listen lukkes ved FOERSTE «]». Staar der noget efter den (en kommentar, .map, + x, ; …), laeses
         //    linjen som alle andre (og bliver roed paa listens egne ord) - ellers blev resten af filen aldrig laest.
@@ -1515,7 +1519,7 @@ esac
         }
       }
     });
-    if (iVaultListe) syndere.push(`${fil.split('/').pop()}: vaultNavne lukkes aldrig - resten af filen blev ikke laest`);
+    if (iVaultListe) syndere.push(`${fil.split('/').pop()}: en undtaget ordliste lukkes aldrig - resten af filen blev ikke laest`);
   }
   check('27. intet mennesket kan laese er paa dansk', syndere.length === 0,
         syndere.length ? `${syndere.length} strenge, fx: ` + syndere.slice(0, 2).join(' | ')
@@ -1896,7 +1900,9 @@ esac
   //    fordi begge sider delte den samme fejl - testen beviste ingenting.
   //    Det rigtige tal er DISTINKTE PRODUKTER: 7 (Keychain, Apple Passwords,
   //    1Password, Bitwarden, LastPass, Dashlane, Secretive), minus de 2 navngivne.
-  const PRODUKT_GRUPPER = [[/^com\.agilebits\.onepassword\d*$|^com\.1password\.1password$/, '1Password']];
+  // 0.4.2 r2 (F5): Enpass har to id'er (enpass.io og App Store) - ét produkt. Samme grupper som test/app-lister.mjs 4.
+  const PRODUKT_GRUPPER = [[/^com\.agilebits\.onepassword\d*$|^com\.1password\.1password$/, '1Password'],
+                           [/^in\.sinew\.Enpass-Desktop(\.App)?$/, 'Enpass']];
   const distinkteProdukter = new Set([...A42].map(b => PRODUKT_GRUPPER.find(([re]) => re.test(b))?.[1] || b)).size;
   const andre = distinkteProdukter - 2;              // Keychain og 1Password naevnes ved navn
   check('42b. antallet af adgangskode-programmer i README stemmer med listen',
@@ -1956,7 +1962,9 @@ esac
         //    stille-vej.mjs («med CMCP_BUDGET_SEK=0 svaertes HVERT vindue helt»),
         //    der blev roed paa min egen regression (M21: 0 af 11 vinduer).
         //    Det her tjek staar tilbage som en billig ekstra linje, ikke som beviset.
-        /sloeringStoppede\.append/.test(ax) && /(tidsgraense|sloeringsGraense)[\s\S]{0,400}out\.append\(contentsOf:/.test(ax),
+        //    0.4.2 r2 (F8): vinduets faldbag bruger nu `vindueFrist` (Budget.sloeringVindueFrist, hoejst 10 s) - et
+        //    tredje navn for samme regel. budget-graense 3c holder at alle fire frister i secureRects gaar gennem den.
+        /sloeringStoppede\.append/.test(ax) && /(tidsgraense|sloeringsGraense|vindueFrist)[\s\S]{0,400}out\.append\(contentsOf:/.test(ax),
         'faldbagen mangler');
 }
 
@@ -2254,7 +2262,12 @@ esac
   const { execFileSync } = await import('node:child_process');
   const p51 = await import(join(ROOT, 'mcp-server', 'policy.js'));
   const kilde = fs51.readFileSync(join(ROOT, 'mcp-server', 'policy.js'), 'utf8');
-  const stdAllow = /process\.env\.CMCP_MODE \|\| 'allow'/.test(kilde);
+  // 0.4.2 (F2.1): standarden udledes af ADFAERD - ikke sat -> currentMode() - ikke af kildelinjen
+  //    `process.env.CMCP_MODE || 'allow'`, som forsvandt da tastefejl begyndte at fejle lukket.
+  const gemt51 = process.env.CMCP_MODE;
+  delete process.env.CMCP_MODE;
+  const stdAllow = p51.currentMode() === 'allow';
+  if (gemt51 !== undefined) process.env.CMCP_MODE = gemt51;
   const termPrSession = p51.SPOERG_PR_SESSION.has('com.apple.Terminal') && !p51.ALWAYS_ASK_APPS.has('com.apple.Terminal');
   // 20/10 (B13): «Password managers ask every time» stod paa 23 flader i 9 formuleringer. I baggrund (standard)
   //    afvises en adgangskode-app og kan aldrig godkendes fra menulinjen (policy.js maaIkke); kun med

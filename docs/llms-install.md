@@ -67,6 +67,9 @@ password managers are refused in background mode. Set
 | `ask` | The first write asks in the menu bar icon; if the icon is not running, it is refused in background mode and opens a dialog in the foreground. One yes grants the session. Password managers are refused in background mode (the default) and ask every single time in the foreground (while an agent has the screen, or with `CMCP_BACKGROUND=0`); terminals and editors once per session. | You want to approve before anything is touched. |
 | `allow` | **Default.** Writes proceed without asking. Still logged. Password managers are refused in background mode (the default) and ask every single time in the foreground (while an agent has the screen, or with `CMCP_BACKGROUND=0`); terminals and editors once per session. | Normal use: an agent you can leave running. |
 
+Any other value - a typo such as `read-only` - runs `readonly`, and `computer_permissions` shows it
+as `modeWarning`. Case and surrounding spaces do not matter.
+
 Recommend `readonly` for a first install and say why: nothing on the Mac can be changed, and
 the user can see the tool list before granting anything.
 

@@ -4854,5 +4854,629 @@
   ],
   "proeve": "test/sikker-frigivelse.mjs",
   "forventet": "F11"
+ },
+ {
+  "navn": "042-F21-ukendt-bliver-allow",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  return { mode: 'readonly', ugyldig: String(raa) };",
+    "  return { mode: 'allow', ugyldig: String(raa) };"
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "1 CMCP_MODE=\"read-only\""
+ },
+ {
+  "navn": "042-F21-ingen-trim",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  const m = String(raa ?? '').trim().toLowerCase();",
+    "  const m = String(raa ?? '').toLowerCase();"
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "1 CMCP_MODE=\" Ask\""
+ },
+ {
+  "navn": "042-F21-permissions-tavs",
+  "fil": "mcp-server/index.js",
+  "par": [
+   [
+    "        ...(tilstandAdvarsel() ? { modeWarning: tilstandAdvarsel() } : {}),\n",
+    ""
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "2c "
+ },
+ {
+  "navn": "042-F21-stderr-tavs",
+  "fil": "mcp-server/index.js",
+  "par": [
+   [
+    "if (tilstandAdvarsel()) process.stderr.write(`[computer-mcp] ${tilstandAdvarsel()}\\n`);\n",
+    ""
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "2d "
+ },
+ {
+  "navn": "042-F22-hele-ord-slaaet-fra",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (HELE_ORD_RE.test(udenAccenter(p))) return true;",
+    "  if (false) return true;"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "1 review-teamets"
+ },
+ {
+  "navn": "042-F22-knap-ord-hele-ord-fra",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (HELE_ORD_RE.test(udenAccenter(p))) return true;",
+    "  if (false) return true;"
+   ]
+  ],
+  "proeve": "test/knap-ord.mjs",
+  "forventet": "17 "
+ },
+ {
+  "navn": "042-F22-accenter-taeller",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const udenAccenter = (s) => String(s).normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase()",
+    "const udenAccenter = (s) => String(s).toLowerCase()"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "3a "
+ },
+ {
+  "navn": "042-F22-delstreng-i-stedet-for-ord",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELE_ORD_RE = new RegExp('(^|[^\\\\p{L}\\\\p{N}])('",
+    "const HELE_ORD_RE = new RegExp('()('"
+   ],
+   [
+    "  + ')(?=[^\\\\p{L}\\\\p{N}]|$)', 'u');",
+    "  + ')', 'u');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "4 "
+ },
+ {
+  "navn": "042-F8-nan-slipper-igennem",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (!Number.isFinite(v)) {",
+    "  if (false) {"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "1 CMCP_BUDGET_SEK=\"nan\""
+ },
+ {
+  "navn": "042-F8-intet-loft",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (v > BUDGET_LOFT_SEK) {",
+    "  if (false) {"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "1 CMCP_BUDGET_SEK=\"45\""
+ },
+ {
+  "navn": "042-F8-server-renser-ikke",
+  "fil": "mcp-server/index.js",
+  "par": [
+   [
+    "const BUDGET_ADVARSEL = rensBudget();",
+    "const BUDGET_ADVARSEL = null;"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "1 CMCP_BUDGET_SEK=\"nan\""
+ },
+ {
+  "navn": "042-F8-swift-uendelig",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "let v = Double(t), v.isFinite, v >= 0 else",
+    "let v = Double(t), v >= 0 else"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2 hjaelperens"
+ },
+ {
+  "navn": "042-F8-swift-intet-loft",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        return min(v, loft)",
+    "        return v"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2 hjaelperens"
+ },
+ {
+  "navn": "042-F23-alacritty-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'org.alacritty',                            // 0.4.2",
+    "  //'org.alacritty',                          // 0.4.2"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "1 "
+ },
+ {
+  "navn": "042-F23-keepassxc-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'org.keepassxc.keepassxc', 'me.proton.pass.electron',",
+    "  'me.proton.pass.electron',"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "2 "
+ },
+ {
+  "navn": "042-F23-enpass-ikke-sloeret",
+  "fil": "helper/Sources/cmcp-helper/Accessibility.swift",
+  "par": [
+   [
+    "        \"in.sinew.Enpass-Desktop.App\",\n",
+    "        \"in.sinew.Enpass-Desktop.App.x\",\n"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "3 "
+ },
+ {
+  "navn": "042r2-F1-danske-fraser-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'annuller ændringer',\n",
+    ""
+   ],
+   [
+    "  'vend tilbage', 'tilbage til', 'letzte version',\n",
+    "  'letzte version',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6a "
+ },
+ {
+  "navn": "042r2-F1-letzte-version-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'vend tilbage', 'tilbage til', 'letzte version',\n",
+    "  'vend tilbage', 'tilbage til',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6d "
+ },
+ {
+  "navn": "042r2-F3-ingen-nfkc",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  const n = String(navn || '').normalize('NFKC');",
+    "  const n = String(navn || '');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7e "
+ },
+ {
+  "navn": "042r2-F3-usynlige-ikke-fjernet",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "[n.replace(USYNLIGE_TEGN, ''), n.replace(USYNLIGE_TEGN, ' ')]",
+    "[n, n.replace(USYNLIGE_TEGN, ' ')]"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7c "
+ },
+ {
+  "navn": "042r2-F3-usynlige-ikke-mellemrum",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "[n.replace(USYNLIGE_TEGN, ''), n.replace(USYNLIGE_TEGN, ' ')]",
+    "[n.replace(USYNLIGE_TEGN, ''), n]"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7d "
+ },
+ {
+  "navn": "042r2-F2-mellemrum-samles-ikke",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "    .map((u) => u.replace(MELLEMRUM, ' ')))];",
+    "    .map((u) => u))];"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7b "
+ },
+ {
+  "navn": "042r2-F4-apostrof-02BC-glemt",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "/[’‘`´ʼ]/g",
+    "/[’‘`´]/g"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7f "
+ },
+ {
+  "navn": "042r2-R1-empty-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "'overwrite', 'empty', 'bin'",
+    "'overwrite', 'bin'"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "2a "
+ },
+ {
+  "navn": "042r2-R2-afvisning-uden-tastefejl",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "      reason: tilstandAdvarsel()\n        || 'CMCP_MODE=readonly: only read tools",
+    "      reason: null\n        || 'CMCP_MODE=readonly: only read tools"
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "2g "
+ },
+ {
+  "navn": "042r2-R3-forside-fem",
+  "fil": "docs/index.html",
+  "par": [
+   [
+    "Keychain, 1Password and eight other password managers",
+    "Keychain, 1Password and five other password managers"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "4b "
+ },
+ {
+  "navn": "042r2-F5-enpass-butik-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'in.sinew.Enpass-Desktop'\n]);",
+    "]);"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "2 "
+ },
+ {
+  "navn": "042r2-F5-enpass-butik-ikke-sloeret",
+  "fil": "helper/Sources/cmcp-helper/Accessibility.swift",
+  "par": [
+   [
+    "        \"in.sinew.Enpass-Desktop\"\n    ]",
+    "        \"in.sinew.Enpass-Desktop.x\"\n    ]"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "3 "
+ },
+ {
+  "navn": "042r2-F8-sloering-uden-loft",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        return min(budget, sloeringVindueLoft)",
+    "        return budget"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2c "
+ },
+ {
+  "navn": "042r2-F8-faldbag-raat-budget",
+  "fil": "helper/Sources/cmcp-helper/Accessibility.swift",
+  "par": [
+   [
+    "                if Date().timeIntervalSince(start) > vindueFrist {",
+    "                if Date().timeIntervalSince(start) > tidsgraense {"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "3c "
+ },
+ {
+  "navn": "042r2-F8-gennemgang-raat-budget",
+  "fil": "helper/Sources/cmcp-helper/Accessibility.swift",
+  "par": [
+   [
+    "                gennemgangFrist = start.addingTimeInterval(vindueFrist)",
+    "                gennemgangFrist = start.addingTimeInterval(tidsgraense)"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "3c "
+ },
+ {
+  "navn": "042r2-F10-swift-uden-moenster",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        guard !t.isEmpty, erDecimaltal(t),\n",
+    "        guard !t.isEmpty,\n"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2b "
+ },
+ {
+  "navn": "042r2-F10-swift-platformens-trim",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        let t = trim(r)\n",
+    "        let t = r.trimmingCharacters(in: .whitespacesAndNewlines)\n"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2b "
+ },
+ {
+  "navn": "042r2-F10-server-sender-eksponent",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  env.CMCP_BUDGET_SEK = t;",
+    "  env.CMCP_BUDGET_SEK = String(v);"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "1 CMCP_BUDGET_SEK=\"0.0000001\""
+ },
+ {
+  "navn": "042r2-F7-menu-grund-gammel",
+  "fil": "mcp-server/index.js",
+  "par": [
+   [
+    "'This may delete, clear, discard, replace, close, quit or sign out something - a guess from its name or shortcut.",
+    "'This looks like it deletes or clears something - a guess from its name or shortcut."
+   ]
+  ],
+  "proeve": "test/knap-ord.mjs",
+  "forventet": "23 "
+ },
+ {
+  "navn": "042r2-F4-boejede-former-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  + [...FARLIGE_HELE_ORD, ...BOEJEDE_FORMER].map(",
+    "  + [...FARLIGE_HELE_ORD].map("
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "8a "
+ },
+ {
+  "navn": "042r2-F4-do-not-save-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'purging', 'purged', 'destroying',\n  'do not save'\n",
+    "  'purging', 'purged', 'destroying'\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "8b "
+ },
+ {
+  "navn": "042r2-F10-swift-trimmer-200B",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        for k in 0x2000...0x200A {",
+    "        for k in 0x2000...0x200B {"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2b "
+ },
+ {
+  "navn": "042r2-F10-server-js-trim",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  const t = raa.replace(BUDGET_TRIM, '');",
+    "  const t = raa.trim();"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2b "
+ },
+ {
+  "navn": "042r2-D1-fraser-hvor-som-helst",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)$', 'u');",
+    "const HELT_NAVN_RE = new RegExp('(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)', 'u');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6h "
+ },
+ {
+  "navn": "042r2-D1-knap-ord-fraser-hvor-som-helst",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)$', 'u');",
+    "const HELT_NAVN_RE = new RegExp('(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)', 'u');"
+   ]
+  ],
+  "proeve": "test/knap-ord.mjs",
+  "forventet": "24 "
+ },
+ {
+  "navn": "042r2-D1-sti-led-ikke-delt",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(udenKanter(led)))) return true;",
+    "  if (HELT_NAVN_RE.test(udenKanter(udenAccenter(p)))) return true;"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6c "
+ },
+ {
+  "navn": "042r2-D1-ellipse-glemt",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const udenKanter = (led) => led.trim().replace(/^[^\\p{L}\\p{N}]+|[^\\p{L}\\p{N}]+$/gu, '');",
+    "const udenKanter = (led) => led.trim().replace(/^[^\\p{L}\\p{N}]+/gu, '');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6i "
+ },
+ {
+  "navn": "042r2-D1-hele-navne-slaaet-fra",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(udenKanter(led)))) return true;",
+    "  if (false) return true;"
+   ]
+  ],
+  "proeve": "test/knap-ord.mjs",
+  "forventet": "26 "
+ },
+ {
+  "navn": "042r2-D2-s-former-tilbage",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'wiping', 'wiped', 'replacing',\n",
+    "  'wiping', 'wiped', 'wipes', 'replacing', 'replaces',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "8d "
+ },
+ {
+  "navn": "042r2-D2-datid-hvor-som-helst",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'purging', 'purged', 'destroying',\n",
+    "  'purging', 'purged', 'destroying', 'replaced', 'overwritten', 'destroyed',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "8d "
+ },
+ {
+  "navn": "042r2-R4-tilbage-til-gemt-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'tilbage til gemt', 'tilbage til original',",
+    "  'tilbage til original',"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6j "
+ },
+ {
+  "navn": "042r2-R4-log-navn-ud-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)$', 'u');",
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + ')$', 'u');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6l "
+ },
+ {
+  "navn": "042r2-R4-uden-kanter-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(udenKanter(led)))) return true;",
+    "  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(led.trim()))) return true;"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6m "
+ },
+ {
+  "navn": "042r2-R5-annuller-aendring-som-ord",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'annuller ændring',\n",
+    ""
+   ],
+   [
+    "  'annuller ændringer',\n",
+    "  'annuller ændringer', 'annuller ændring',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6o "
+ },
+ {
+  "navn": "042r2-R5-log-ind-spoerger",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)$', 'u');",
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log .{1,80} ud)$', 'u');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6l "
  }
 ]
