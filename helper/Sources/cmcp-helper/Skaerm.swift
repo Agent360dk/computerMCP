@@ -284,8 +284,9 @@ enum Skaerm {
     ///    Svaret sagde menu_opened sand og menu_closed falsk; proevemaalets noedstop (3 s) lukkede
     ///    den bagefter. Samme proeve var groen i suiten tidligere i koerslen. Under belastning naar
     ///    det foerste Escape frem, foer sporingen tager imod en tast, og saa bliver menuen staaende.
-    ///    Nu gentages Escape, og AXCancel proeves én gang (samme vej som rullemenuen), inden for
-    ///    1,2 s - under noedstoppet.
+    ///    30/11 (46405677313): 0,05 s til AXCancel naaede ikke menuen, og ét Escape lukkede
+    ///    den ikke (5a menu_closed falsk, noedstoppet lukkede den). AXCancel koerer FOERST,
+    ///    med 0,35 s, ogsaa paa knappens egen menu. Escape gentages bagefter. Budget 2,0 s.
     static func lukNyMenu(pid: pid_t, foer: Set<Int>?, ventMs: Int = 500) -> [String: Any]? {
         guard let foer else {
             return ["menu_check": "unknown", "why": "whether a menu opened on the person's screen could not be checked (the window list could not be read)"]
@@ -312,12 +313,12 @@ enum Skaerm {
         }
         var lukket = false, ukendt = false
         var hvordan = ""
-        var sendteEscape = false, axProevet = false
-        let lukFrist = Date().addingTimeInterval(1.2)
+        var axProevet = false
+        let lukFrist = Date().addingTimeInterval(2.0)
         while Date() < lukFrist && !lukket && !ukendt {
             guard let nu0 = menuer(pid) else { ukendt = true; break }
             if nu0.intersection(nye).isEmpty { lukket = true; break }
-            if !axProevet && sendteEscape {
+            if !axProevet {
                 hvordan = "accessibility cancel"
                 AX.annullerAabneMenuer(pid: pid)
                 axProevet = true
@@ -327,7 +328,6 @@ enum Skaerm {
                     Input.post(CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: ned), pid)
                     usleep(20_000)
                 }
-                sendteEscape = true
             }
             for _ in 0..<8 {
                 guard let nu = menuer(pid) else { ukendt = true; break }

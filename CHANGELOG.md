@@ -5,19 +5,29 @@ says so.
 
 ## Unreleased
 
-**A menu opened by a click behind is closed again, also on a loaded Mac.** On
-GitHub's Mac, run 46265601092, `test/baggrund-mus.mjs` was green in the suite and
-red in the mutation gate: the reply said `menu_opened: true` and `menu_closed:
-false`, and the test target's 3 s emergency stop closed the menu afterwards
-(checks 5a, 5b and, because that stop had already counted, 5g). One Escape and a
-0.6 s wait was not enough once the machine had been running for hours, and the
-focus measurement after the click can itself wait up to 1 s while the menu is
-still open. The menu is now closed before that measurement. Escape is sent
-again until the menu window is gone or 1.2 s have passed, and the menu is
-cancelled once through the accessibility action if Escape did not close it.
-The test waits until the target's counter settles instead of a fixed 300 ms
-and 3.6 s. Not measured on a foreign Mac in this change: the live click still
-needs a Mac with a screen.
+**A click behind still has to close the menu it opened, on a loaded Mac.** Run
+46405677313 (after the previous attempt) showed the click does land: the point
+`{-19930.5, 20593.5}` is the center of the probe's pop-up, and choosing an item
+there in the same run closed the menu by the accessibility action (7b) with no
+emergency stop. Escape in the click path did not (5a `menu_closed: false`; the
+probe's 3 s stop closed it, `noed 1`). That cancel now runs first, with 0.35 s
+instead of 0.05 s, on the focused element and on a pop-up's own menu. The suite
+failure in 5g was the test reading the counter in the middle of the emergency
+callback (`noed` is published before `menuDidClose` adds `lukket`). The test
+now waits until those two agree. Not measured live here.
+
+**The helper may take 800 ms to exit after a stop on GitHub's Mac.** The
+pull-back itself is eight steps of 8 ms. F2 (button released, `screen-taken-back`)
+passed in 46405677313 while F2b measured 575 ms until the process was gone. The
+same check was over 500 ms in 4 of 13 runs before 1 November (517–546 ms), with
+the button released every time. 800 ms is still under the 2 s force-quit, so a
+helper that ignores the stop stays red.
+
+**A background action retries a frontmost-app lookup that did not answer.**
+With 10 agents at once, Finder's menu step got one unreadable lookup and
+stopped (`could not be seen which app the person is in just before acting`).
+The same step passed with 5 agents and with 15. An unreadable lookup is tried
+twice more. A lookup that says the person is in that app still stops the action.
 
 ## 0.4.1
 
