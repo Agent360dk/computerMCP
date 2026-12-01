@@ -147,16 +147,18 @@ try {
     const foer5g = await ventLukket(4000, 1);
     const foerTal = tal(foer5g);
     const svar5g = koer('click', '--app', C, '--x', String(rul.center.x), '--y', String(rul.center.y), '--window', String(iC.window_number));
-    // Noedstoppet er 3 s paa proevemaalets egen koe. Et fast 3,6 s kan vaere for kort under belastning.
-    // Lukker nettet den, annulleres noedstoppet - saa et noed der IKKE stiger, er nettet der lukkede.
+    // Noedstoppet er 3 s paa proevemaalets egen koe. vis() skriver noed FOER cancelTracking
+    // kalder menuDidClose, saa «noed 1, lukket endnu ikke» er midt i tilbagekaldet, ikke et svar.
+    // Lukker nettet den, annulleres noedstoppet - lukket stiger, og noed goer ikke.
     let efter5g = foer5g;
-    for (let i = 0; i < 25 && foerTal; i++) {
-      await vent(200);
+    const start5g = Date.now();
+    while (Date.now() - start5g < 6000 && foerTal) {
+      await vent(150);
       efter5g = laesMenu();
       const e = tal(efter5g);
       if (!e) continue;
-      if (e[2] > foerTal[2]) break;
-      if (e[1] !== foerTal[1] && e[2] === foerTal[2]) break;
+      if (e[1] > foerTal[1] && e[2] === foerTal[2]) break;
+      if (e[2] > foerTal[2] && e[0] === e[1]) break;
     }
     const eTal = tal(efter5g);
     check('5g uden menuvagt (laan): nettet lukker IKKE menuen - den blev staaende til proevemaalets noedstop',
@@ -296,7 +298,7 @@ try {
     /\(w\[kCGWindowLayer as String\] as\? Int\) == lag/.test(sk)
     && /if stadig\.intersection\(nye\)\.isEmpty \{/.test(sk)
     && /guard let nu = menuer\(pid\) else \{ ukendt = true; break \}/.test(sk)
-    && /let lukFrist = Date\(\)\.addingTimeInterval\(1\.2\)/.test(sk)
+    && /let lukFrist = Date\(\)\.addingTimeInterval\(2\.0\)/.test(sk)
     && /AX\.annullerAabneMenuer\(pid: pid\)/.test(sk)
     && /klikGjort = Input\.click\([\s\S]*?if klikGjort == 0 \{[\s\S]*?Skaerm\.lukNyMenu\(pid: pid, foer: menuerFoer\)[\s\S]*?Skaerm\.svar\(tilPid: klikPid/.test(m));
 } finally {

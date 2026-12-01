@@ -66,7 +66,11 @@ if (!HJ) { console.log('SPR. ingen bygget hjaelper'); process.exit(0); }
   check('F2 et traek der stoppes midt i: knappen slippes (1 ned, 1 op, op til sidst), og svaret er «screen-taken-back»',
     antal(r.h, NED) === 1 && antal(r.h, OP) === 1 && r.h.at(-1) === OP && antal(r.h, TRAEK) < 200 && r.svar?.code === 'screen-taken-back',
     `ned=${antal(r.h, NED)} op=${antal(r.h, OP)} traek=${antal(r.h, TRAEK)} sidste=${r.h.at(-1)} kode=${r.svar?.code}`);
-  check('F2b ...og processen gaar straks (under 500 ms efter stoppet, tilbagetraekket inklusive)', r.efterSignal != null && r.efterSignal < 500, `${r.efterSignal} ms`);
+  // Tilbagetraekket selv er 8 skridt a 8 ms. Resten er procesafslutning. Paa GitHubs macos-15
+  // laa den over 500 ms i 4 af 13 koersler foer 1/11 (517-546 ms, CHANGELOG) og igen 575 ms i
+  // 46405677313, mens F2 (knappen oppe, screen-taken-back) bestod. 800 ms er stadig under
+  // SIGKILL-fristen paa 2 s (F4), saa en hjaelper der ignorerer stoppet, bliver roed.
+  check('F2b ...og processen gaar straks (under 800 ms efter stoppet, tilbagetraekket inklusive)', r.efterSignal != null && r.efterSignal < 800, `${r.efterSignal} ms`);
 }
 
 // F3 SIGTERM midt i en klikserie

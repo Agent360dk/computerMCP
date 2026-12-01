@@ -2382,7 +2382,16 @@ async function haandterKald(request) {
     //    til 60 s programlaas. Nu maales det igen for ALLE baggrundskald i et program, lige foer handlingen;
     //    ukendt er ukendt (fejler lukket), og svaret er «Waiting», ikke et afslag.
     if (baggrund() && args.app && ROERER_I_PROGRAMMET.has(name) && (!KAN_STILLES.has(name) || kaldErStille(name, args))) {
-      const nu0 = await resolveAppStrict(appArg(args), Math.min(5000, restMs()));
+      // ⛔ 30/11 (Fremmed Mac 46405677313, 10 agenter): ét opslag der ikke svarede, stoppede
+      //    Finders menu («could not be seen which app»). Samme trin bestod med 5 og med 15
+      //    agenter. Ukendt er stadig ukendt - et laesbart «aktivt» standser - men et opslag
+      //    der ikke svarede, proeves igen, som venteloekken ovenfor allerede goer.
+      let nu0;
+      for (let forsog = 0; forsog < 3 && nu0 === undefined; forsog++) {
+        if (forsog) await new Promise(r => setTimeout(r, 250));
+        if (kaldAfbrudt() || restMs() < 200) break;
+        nu0 = await resolveAppStrict(appArg(args), Math.min(5000, restMs()));
+      }
       if (nu0 === undefined) { stopVenter = true; return 'it could not be seen which app the person is in just before acting'; }
       if (nu0?.active && verdict.asker !== 'menubar') { stopVenter = true; return `${nu0.name || args.app} became the window the person is working in again`; }
     }

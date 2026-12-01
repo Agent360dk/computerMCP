@@ -287,37 +287,60 @@ enum AX {
         attr(el, name) as? String
     }
 
-    /// Lukker en aaben menu i programmet med AXCancel. Kun det fokuserede element, dets
-    /// foraelder og hoejst fire boern - en fuld gennemgang haenger, mens menuen spores.
-    /// Tidsfristen er kort, saa et tavst trae ikke aeder menunettets budget (Escape er den
-    /// anden vej). System-vid er den frist, elementerne faktisk arver (R31 F7).
+    /// Lukker en aaben menu i programmet med AXCancel. Samme vej som rullemenuen, som paa
+    /// Fremmed Mac 46405677313 lukkede med «accessibility cancel» (7b) mens Escape i
+    /// menunettet ikke gjorde (5a, menu_closed falsk). 0,05 s var for kort: mens menuen
+    /// spores, svarer traeet ikke saa hurtigt paa en belastet maskine. 0,35 s er den
+    /// frist elementerne arver (R31 F7), og gennemgangen stopper efter 0,8 s.
     static func annullerAabneMenuer(pid: pid_t) {
-        AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.05)
+        AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.35)
         let app = AXUIElementCreateApplication(pid)
+        let start = Date()
         func rolle(_ e: AXUIElement) -> String? {
             var r: CFTypeRef?
             guard AXUIElementCopyAttributeValue(e, kAXRoleAttribute as CFString, &r) == .success else { return nil }
             return r as? String
         }
         func boern(_ e: AXUIElement) -> [AXUIElement] {
+            if Date().timeIntervalSince(start) > 0.8 { return [] }
             var v: CFTypeRef?
             guard AXUIElementCopyAttributeValue(e, kAXChildrenAttribute as CFString, &v) == .success else { return [] }
             return (v as? [AXUIElement]) ?? []
         }
-        func annuller(_ e: AXUIElement) {
-            guard rolle(e) == "AXMenu" else { return }
-            _ = AXUIElementPerformAction(e, kAXCancelAction as CFString)
+        func annuller(_ e: AXUIElement) -> Bool {
+            guard rolle(e) == "AXMenu" else { return false }
+            return AXUIElementPerformAction(e, kAXCancelAction as CFString) == .success
         }
         var f: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &f) == .success,
-              let raw = f, CFGetTypeID(raw) == AXUIElementGetTypeID() else { return }
-        let el = raw as! AXUIElement
-        annuller(el)
-        for b in boern(el).prefix(4) { annuller(b) }
-        var foraelder: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(el, kAXParentAttribute as CFString, &foraelder) == .success,
-              let praw = foraelder, CFGetTypeID(praw) == AXUIElementGetTypeID() else { return }
-        annuller(praw as! AXUIElement)
+        if AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &f) == .success,
+           let raw = f, CFGetTypeID(raw) == AXUIElementGetTypeID() {
+            let el = raw as! AXUIElement
+            if annuller(el) { return }
+            for b in boern(el).prefix(6) { if annuller(b) { return } }
+            var foraelder: CFTypeRef?
+            if AXUIElementCopyAttributeValue(el, kAXParentAttribute as CFString, &foraelder) == .success,
+               let praw = foraelder, CFGetTypeID(praw) == AXUIElementGetTypeID() {
+                let pe = praw as! AXUIElement
+                if annuller(pe) { return }
+                for b in boern(pe).prefix(4) { if annuller(b) { return } }
+            }
+        }
+        // Klikkets menu er et barn af rulleknappen, ikke altid det fokuserede element.
+        var wins: CFTypeRef?
+        guard Date().timeIntervalSince(start) < 0.8,
+              AXUIElementCopyAttributeValue(app, kAXWindowsAttribute as CFString, &wins) == .success,
+              let vinduer = wins as? [AXUIElement] else { return }
+        for w in vinduer.prefix(6) {
+            if Date().timeIntervalSince(start) > 0.8 { return }
+            for c in boern(w).prefix(30) {
+                if Date().timeIntervalSince(start) > 0.8 { return }
+                if annuller(c) { return }
+                let r = rolle(c)
+                if r == "AXPopUpButton" || r == "AXMenuButton" || r == "AXComboBox" {
+                    for g in boern(c).prefix(4) { if annuller(g) { return } }
+                }
+            }
+        }
     }
 
     static func children(_ el: AXUIElement) -> [AXUIElement] {
