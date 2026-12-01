@@ -3804,8 +3804,8 @@
   "fil": "mcp-server/index.js",
   "par": [
    [
-    "    if (baggrund() && args.app && ROERER_I_PROGRAMMET.has(name) && (!KAN_STILLES.has(name) || kaldErStille(name, args))) {\n      const nu0",
-    "    if (false) {\n      const nu0"
+    "    if (baggrund() && args.app && ROERER_I_PROGRAMMET.has(name) && (!KAN_STILLES.has(name) || kaldErStille(name, args))) {",
+    "    if (false) {"
    ]
   ],
   "proeve": "test/vent-paa-mennesket.mjs",
@@ -3864,8 +3864,8 @@
   "fil": "mcp-server/index.js",
   "par": [
    [
-    "      const nu0 = await resolveAppStrict(appArg(args), Math.min(5000, restMs()));",
-    "      const nu0 = await resolveAppStrict(appArg(args), 5000);"
+    "        nu0 = await resolveAppStrict(appArg(args), Math.min(5000, restMs()));",
+    "        nu0 = await resolveAppStrict(appArg(args), 5000);"
    ],
    [
     "        if (restMs() <= 0) {\n          stopVenter = true;\n          stopgrund = 'this call ran out of time",
