@@ -111,7 +111,7 @@ def i_takt():
 # Indholds-tjek, ikke HTTP-status. En 200 fra en fejlside er ikke en listning.
 KATALOGER = [
     ("officielt register", "https://registry.modelcontextprotocol.io/v0/servers?search=computer-mcp&limit=50"),
-    ("Glama",              "https://glama.ai/mcp/servers/Agent360dk/computerMCP"),
+    ("Glama",              "https://glama.ai/mcp/servers/agent360dev/computerMCP"),
     ("Smithery",           "https://smithery.ai/server/gustav/computer-mcp"),
     ("punkpeye awesome",   "https://raw.githubusercontent.com/punkpeye/awesome-mcp-servers/main/README.md"),
     ("mcp.so",             "https://mcp.so/servers/computer-mcp"),

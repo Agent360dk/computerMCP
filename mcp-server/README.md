@@ -3,7 +3,7 @@
 **A macOS MCP server that lets your agent use your Mac like you do:** it works in the windows behind yours, blacks out password fields before a screenshot exists, and waits for your yes before deleting or sending. Free, local, MIT · [computermcp.dev](https://computermcp.dev)
 
 [![npm version](https://img.shields.io/npm/v/@agent360/computer-mcp)](https://www.npmjs.com/package/@agent360/computer-mcp)
-[![Glama score](https://glama.ai/mcp/servers/Agent360dk/computerMCP/badges/score.svg)](https://glama.ai/mcp/servers/Agent360dk/computerMCP)
+[![Glama score](https://glama.ai/mcp/servers/agent360dev/computerMCP/badges/score.svg)](https://glama.ai/mcp/servers/agent360dev/computerMCP)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple&logoColor=white)](#what-it-does-not-do)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/agent360dev/computerMCP/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/agent360dev/computerMCP)](https://github.com/agent360dev/computerMCP)
@@ -703,8 +703,10 @@ helps the next person find it.
 Built by **[Agent360](https://agent360.dk)**, a Danish shop building agents that
 do real work:
 
-- **[Browser MCP](https://browsermcp.dev)** - the same idea for a real,
-  logged-in Chrome. Written alongside this one, and the two share their lessons.
+- **[Browser MCP](https://browsermcp.dev?ref=computermcp-readme)**
+  ([GitHub](https://github.com/agent360dev/browser-mcp),
+  [npm](https://www.npmjs.com/package/@agent360/browser-mcp)) -
+  Your AI agent in your real, signed-in Chrome. Free, open source, MIT.
 - **[JesperAI](https://jesperai.com)** - voice agents that hold an actual
   conversation on the phone.
 - **[ForbrugerAgenten](https://forbrugeragenten.dk)** - an agent that reads your
