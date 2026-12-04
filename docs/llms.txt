@@ -11,6 +11,7 @@
 
 Install: `npx @agent360/computer-mcp` (ships a universal binary with an ad-hoc signature, not notarized; no Swift needed)
 Repository: https://github.com/agent360dev/computerMCP
+Sibling project: Browser MCP, https://browsermcp.dev, https://github.com/agent360dev/browser-mcp
 npm: @agent360/computer-mcp
 Registry name: io.github.agent360dev/computer-mcp
 Platform: macOS 14 or later. No Windows or Linux build exists.
